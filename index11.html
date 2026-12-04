@@ -187,7 +187,7 @@ p{margin:0}img{display:block;max-width:100%}
     <p class="sub">Your design room and production floor — without building either.</p>
     <div class="hrow">
       <div><p>We design and manufacture crown &amp; bridge, implant crowns, All-on-X prostheses and surgical guides for dental laboratories. You focus on winning dentists. We make the cases, under your name.</p>
-      <div class="drag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to rotate · Shift or two-finger drag to move</div></div>
+      <div class="drag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to rotate</div></div>
       <div class="acts"><a class="btn pri mag" href="#partner">Send a test case <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn ghost mag" href="#services">See what we make</a></div>
     </div>
   </div></div>
@@ -701,10 +701,13 @@ $('#yr').textContent=new Date().getFullYear();
 
  const srgb = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
  const COL = {
-  ice:      [srgb(178), srgb(239), srgb(255)],
-  cyan:     [srgb(64),  srgb(214), srgb(255)],
-  electric: [srgb(45),  srgb(112), srgb(255)],
-  deep:     [srgb(12),  srgb(40),  srgb(118)]
+  scanBright: [srgb(0),   srgb(255), srgb(255)],
+  archBlue:   [srgb(30),  srgb(130), srgb(255)],
+  midCyan:    [srgb(0),   srgb(240), srgb(255)],
+  deepBlue:   [srgb(20),  srgb(60),  srgb(255)],
+  // Direct linear values for vivid accents (bypass srgb darkness)
+  accentGreen: [0.25, 1.0, 0.55],
+  accentPurple:[0.85, 0.35, 1.0],
  };
  const lerp = (a,b,t) => a + (b-a) * t;
  const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
@@ -734,17 +737,6 @@ $('#yr').textContent=new Date().getFullYear();
    // is expressed as a bounded view-offset shift, so it translates the arch
    // without dollying the camera or resizing the model.
    this._fitDistance = null;
-   this._panFX = 0;
-   this._panFY = 0;
-   this._panBounds = this.mobile ? {x: 0.18, y: 0.12} : {x: 0.12, y: 0.10};
-   this._boundsSamples = null;
-   this._projVec = new THREE.Vector3();
-   this._panPointer = null;
-   this._panLastX = 0;
-   this._panLastY = 0;
-   this._touchPan = false;
-   this._touchLastX = 0;
-   this._touchLastY = 0;
 
    this.renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'high-performance'});
    this.renderer.setClearColor(0x000000, 0);
@@ -798,71 +790,6 @@ $('#yr').textContent=new Date().getFullYear();
    this.canvas.addEventListener('gesturestart', this._onGesture, {passive: false});
    this.canvas.addEventListener('gesturechange', this._onGesture, {passive: false});
    this.canvas.addEventListener('gestureend', this._onGesture, {passive: false});
-
-   this._onPanPointerDown = event => {
-    if (event.pointerType === 'touch') return;
-    const wantsPan = event.button === 2 || (event.button === 0 && event.shiftKey);
-    if (!wantsPan) return;
-    event.preventDefault();
-    this._panPointer = event.pointerId;
-    this._panLastX = event.clientX;
-    this._panLastY = event.clientY;
-    this._onStart();
-    document.addEventListener('pointermove', this._onPanPointerMove);
-    document.addEventListener('pointerup', this._onPanPointerUp);
-    document.addEventListener('pointercancel', this._onPanPointerUp);
-   };
-   this._onPanPointerMove = event => {
-    if (event.pointerId !== this._panPointer) return;
-    event.preventDefault();
-    const dx = event.clientX - this._panLastX;
-    const dy = event.clientY - this._panLastY;
-    this._panLastX = event.clientX;
-    this._panLastY = event.clientY;
-    this._panBy(dx, dy);
-   };
-   this._onPanPointerUp = event => {
-    if (event.pointerId !== this._panPointer) return;
-    this._panPointer = null;
-    document.removeEventListener('pointermove', this._onPanPointerMove);
-    document.removeEventListener('pointerup', this._onPanPointerUp);
-    document.removeEventListener('pointercancel', this._onPanPointerUp);
-    this._onEnd();
-   };
-   this.canvas.addEventListener('pointerdown', this._onPanPointerDown);
-
-   this._onTouchPanStart = event => {
-    if (event.touches.length !== 2) return;
-    event.preventDefault();
-    this._touchPan = true;
-    this.controls.enableRotate = false;
-    this._touchLastX = (event.touches[0].pageX + event.touches[1].pageX) / 2;
-    this._touchLastY = (event.touches[0].pageY + event.touches[1].pageY) / 2;
-    this._onStart();
-   };
-   this._onTouchPanMove = event => {
-    if (!this._touchPan || event.touches.length !== 2) return;
-    event.preventDefault();
-    const x = (event.touches[0].pageX + event.touches[1].pageX) / 2;
-    const y = (event.touches[0].pageY + event.touches[1].pageY) / 2;
-    const dx = x - this._touchLastX;
-    const dy = y - this._touchLastY;
-    this._touchLastX = x;
-    this._touchLastY = y;
-    this._panBy(dx, dy);
-   };
-   this._onTouchPanEnd = event => {
-    if (!this._touchPan) return;
-    if (event.touches.length < 2) {
-     this._touchPan = false;
-     this.controls.enableRotate = true;
-     this._onEnd();
-    }
-   };
-   this.canvas.addEventListener('touchstart', this._onTouchPanStart, {passive: false});
-   this.canvas.addEventListener('touchmove', this._onTouchPanMove, {passive: false});
-   this.canvas.addEventListener('touchend', this._onTouchPanEnd);
-   this.canvas.addEventListener('touchcancel', this._onTouchPanEnd);
 
    this._ro = new ResizeObserver(() => this._resize());
    this._ro.observe(this.container);
@@ -1006,23 +933,30 @@ $('#yr').textContent=new Date().getFullYear();
     normals[i * 3 + 1] = nz;
     normals[i * 3 + 2] = -ny;
 
-    // Anterior teeth read as ice/cyan; the molars and roots slide toward electric blue.
+    // Vibrant RGB coloring with strong accent presence (30% direct vivid colors)
     const frontT = clamp01((py - rawMin.y) / rawRangeY);
     const rootT = clamp01((pz - rawMin.z) / rawRangeZ);
     const lateral = clamp01(Math.abs(px) / 30);
-    const mixT = clamp01(frontT * 0.94 + lateral * 0.16);
-    let r = lerp(COL.cyan[0], COL.electric[0], mixT);
-    let g = lerp(COL.cyan[1], COL.electric[1], mixT);
-    let b = lerp(COL.cyan[2], COL.electric[2], mixT);
-    const rootMix = Math.max(0, (rootT - 0.38) / 0.62) * 0.62;
-    r = lerp(r, COL.deep[0], rootMix);
-    g = lerp(g, COL.deep[1], rootMix);
-    b = lerp(b, COL.deep[2], rootMix);
-    if (Math.random() < 0.075){
-     const iceMix = 0.38 + Math.random() * 0.4;
-     r = lerp(r, COL.ice[0], iceMix);
-     g = lerp(g, COL.ice[1], iceMix);
-     b = lerp(b, COL.ice[2], iceMix);
+    const mixT = clamp01(frontT * 0.75 + lateral * 0.25);
+    // Base: archBlue -> midCyan toward front
+    let r = lerp(COL.archBlue[0], COL.midCyan[0], mixT);
+    let g = lerp(COL.archBlue[1], COL.midCyan[1], mixT);
+    let b = lerp(COL.archBlue[2], COL.midCyan[2], mixT);
+    // Roots toward deepBlue
+    const rootMix = Math.max(0, (rootT - 0.25) / 0.75) * 0.7;
+    r = lerp(r, COL.deepBlue[0], rootMix);
+    g = lerp(g, COL.deepBlue[1], rootMix);
+    b = lerp(b, COL.deepBlue[2], rootMix);
+    // Strong random accents - 30% of particles get vivid direct colors
+    const rand = Math.random();
+    if (rand < 0.12) {
+      r = COL.midCyan[0]; g = COL.midCyan[1]; b = COL.midCyan[2];
+    } else if (rand < 0.22) {
+      r = COL.accentGreen[0]; g = COL.accentGreen[1]; b = COL.accentGreen[2];
+    } else if (rand < 0.30) {
+      r = COL.accentPurple[0]; g = COL.accentPurple[1]; b = COL.accentPurple[2];
+    } else if (rand < 0.35) {
+      r = COL.scanBright[0]; g = COL.scanBright[1]; b = COL.scanBright[2];
     }
     colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
 
@@ -1078,7 +1012,9 @@ $('#yr').textContent=new Date().getFullYear();
      uSize: {value: halo ? 6.4 : 2.22},
      uDisplace: {value: 0.0032},
      uOpacity: {value: 0},
-     uHalo: {value: halo ? 1 : 0}
+     uHalo: {value: halo ? 1 : 0},
+     uScannerPos: {value: new THREE.Vector3(-1.5, 0, 0)},
+     uScannerWidth: {value: 0.18}
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -1091,6 +1027,10 @@ $('#yr').textContent=new Date().getFullYear();
    this._coreMat = make(false);
    this._haloMat = make(true);
    this.materials = [this._coreMat, this._haloMat];
+   // Scanner animation state
+   this._scanPhase = 0;
+   this._scanSpeed = 0.5;  // units per second - faster
+   this._scanRange = 3.5;  // sweep from -1.75 to +1.75 (wider)
   }
 
   _calcFitDistance(){
@@ -1099,7 +1039,7 @@ $('#yr').textContent=new Date().getFullYear();
    const vertical = 1 / Math.sin(vFov / 2);
    const horizontal = 1 / Math.sin(hFov / 2);
    // +7% locked visual size relative to the previous composition.
-   return Math.max(vertical, horizontal) * (this.mobile ? 1.10 : 1.06) / 1.07;
+   return Math.max(vertical, horizontal) * (this.mobile ? 1.10 : 1.06) / 1.10; // +10% locked visual size (was +7%, now +3% more).
   }
 
   // Desktop composition sits the arch slightly right of centre, leaving a calm
@@ -1227,6 +1167,12 @@ $('#yr').textContent=new Date().getFullYear();
    if (!this.reduced){
     this._time += dt;
     for (const m of this.materials) m.uniforms.uTime.value = this._time;
+    // Animate scanner sweep: moves along X axis through the arch
+    this._scanPhase += dt * this._scanSpeed;
+    const sweepX = -this._scanRange / 2 + (this._scanPhase % this._scanRange);
+    for (const m of this.materials) {
+     m.uniforms.uScannerPos.value.set(sweepX, 0, 0);
+    }
    }
 
    const now = performance.now();
@@ -1250,14 +1196,6 @@ $('#yr').textContent=new Date().getFullYear();
    this.canvas.removeEventListener('gesturestart', this._onGesture);
    this.canvas.removeEventListener('gesturechange', this._onGesture);
    this.canvas.removeEventListener('gestureend', this._onGesture);
-   this.canvas.removeEventListener('pointerdown', this._onPanPointerDown);
-   this.canvas.removeEventListener('touchstart', this._onTouchPanStart);
-   this.canvas.removeEventListener('touchmove', this._onTouchPanMove);
-   this.canvas.removeEventListener('touchend', this._onTouchPanEnd);
-   this.canvas.removeEventListener('touchcancel', this._onTouchPanEnd);
-   document.removeEventListener('pointermove', this._onPanPointerMove);
-   document.removeEventListener('pointerup', this._onPanPointerUp);
-   document.removeEventListener('pointercancel', this._onPanPointerUp);
    if (this._ro) this._ro.disconnect();
    if (this._io) this._io.disconnect();
    document.removeEventListener('visibilitychange', this._visibility);
