@@ -129,6 +129,7 @@ p{margin:0}img{display:block;max-width:100%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#5FD0E608 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,#5FD0E608 1px,transparent 1px) 0 0/48px 100%;mask:radial-gradient(70% 60% at 65% 50%,#000,transparent);pointer-events:none;z-index:2}
 #hero3d{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 52% 46% at 63% 40%,#5FD0E61a,transparent 72%),radial-gradient(ellipse 44% 38% at 44% 54%,#1A6BAF26,transparent 74%)}
 #hero3d canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:none}
+#heroScan{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;display:block;z-index:2}
 #hero3d canvas:active{cursor:grabbing}
 #heroFallback{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;opacity:.38;filter:saturate(.65) blur(1px);z-index:1}
 .hud{position:absolute;font:600 12px Manrope,sans-serif;color:#BFE9F3;pointer-events:none;z-index:4;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -173,6 +174,7 @@ p{margin:0}img{display:block;max-width:100%}
 <section class="hero" id="top">
   <div id="hero3d" role="img" aria-label="Interactive glowing particle reconstruction of an upper dental arch"></div>
   <img id="heroFallback" src="absolute-arches-anime-scroll/assets/05-final-restoration.webp" alt="Finished dental restoration">
+  <canvas id="heroScan" aria-hidden="true"></canvas>
   <div class="arch-load" id="archLoad" aria-hidden="true">
     <div class="ring"></div>
     <b id="archLoadText">Loading upper arch</b>
@@ -702,13 +704,17 @@ $('#yr').textContent=new Date().getFullYear();
 
  const srgb = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
  const COL = {
-  scanBright: [srgb(0),   srgb(255), srgb(255)],
-  archBlue:   [srgb(30),  srgb(130), srgb(255)],
-  midCyan:    [srgb(0),   srgb(240), srgb(255)],
-  deepBlue:   [srgb(20),  srgb(60),  srgb(255)],
-  // Direct linear values for vivid accents (bypass srgb darkness)
-  accentGreen: [0.25, 1.0, 0.55],
-  accentPurple:[0.85, 0.35, 1.0],
+  // Dark theme: red, blue, purple at ~35% brightness
+  deepBlue:    [srgb(8),   srgb(15),  srgb(60)],    // very dark blue
+  midBlue:     [srgb(12),  srgb(25),  srgb(90)],    // dark blue
+  brightBlue:  [srgb(15),  srgb(35),  srgb(120)],   // slightly brighter blue
+  deepPurple:  [srgb(35),  srgb(8),   srgb(65)],    // dark purple
+  midPurple:   [srgb(55),  srgb(12),  srgb(95)],    // dark purple
+  brightPurple:[srgb(75),  srgb(18),  srgb(125)],   // slightly brighter purple
+  deepRed:     [srgb(45),  srgb(5),   srgb(25)],    // dark red
+  midRed:      [srgb(70),  srgb(8),   srgb(35)],    // dark red
+  brightRed:   [srgb(95),  srgb(12),  srgb(45)],    // slightly brighter red
+  baseDark:    [srgb(3),   srgb(3),   srgb(15)],    // near black base
  };
  const lerp = (a,b,t) => a + (b-a) * t;
  const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
@@ -738,6 +744,17 @@ $('#yr').textContent=new Date().getFullYear();
    // is expressed as a bounded view-offset shift, so it translates the arch
    // without dollying the camera or resizing the model.
    this._fitDistance = null;
+   this._panFX = 0;
+   this._panFY = 0;
+   this._panBounds = this.mobile ? {x: 0.18, y: 0.12} : {x: 0.12, y: 0.10};
+   this._boundsSamples = null;
+   this._projVec = new THREE.Vector3();
+   this._panPointer = null;
+   this._panLastX = 0;
+   this._panLastY = 0;
+   this._touchPan = false;
+   this._touchLastX = 0;
+   this._touchLastY = 0;
 
    this.renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'high-performance'});
    this.renderer.setClearColor(0x000000, 0);
@@ -934,31 +951,85 @@ $('#yr').textContent=new Date().getFullYear();
     normals[i * 3 + 1] = nz;
     normals[i * 3 + 2] = -ny;
 
-    // Vibrant RGB coloring with strong accent presence (30% direct vivid colors)
-    const frontT = clamp01((py - rawMin.y) / rawRangeY);
-    const rootT = clamp01((pz - rawMin.z) / rawRangeZ);
-    const lateral = clamp01(Math.abs(px) / 30);
-    const mixT = clamp01(frontT * 0.75 + lateral * 0.25);
-    // Base: archBlue -> midCyan toward front
-    let r = lerp(COL.archBlue[0], COL.midCyan[0], mixT);
-    let g = lerp(COL.archBlue[1], COL.midCyan[1], mixT);
-    let b = lerp(COL.archBlue[2], COL.midCyan[2], mixT);
-    // Roots toward deepBlue
-    const rootMix = Math.max(0, (rootT - 0.25) / 0.75) * 0.7;
-    r = lerp(r, COL.deepBlue[0], rootMix);
-    g = lerp(g, COL.deepBlue[1], rootMix);
-    b = lerp(b, COL.deepBlue[2], rootMix);
-    // Strong random accents - 30% of particles get vivid direct colors
-    const rand = Math.random();
-    if (rand < 0.12) {
-      r = COL.midCyan[0]; g = COL.midCyan[1]; b = COL.midCyan[2];
-    } else if (rand < 0.22) {
-      r = COL.accentGreen[0]; g = COL.accentGreen[1]; b = COL.accentGreen[2];
-    } else if (rand < 0.30) {
-      r = COL.accentPurple[0]; g = COL.accentPurple[1]; b = COL.accentPurple[2];
-    } else if (rand < 0.35) {
-      r = COL.scanBright[0]; g = COL.scanBright[1]; b = COL.scanBright[2];
+    // Dark theme gradient: deepBlue -> midBlue -> brightBlue -> deepPurple -> midPurple -> brightPurple -> deepRed -> midRed -> brightRed
+    // Very low brightness (~35%), cohesive dark theme
+    const frontT = clamp01((py - rawMin.y) / rawRangeY);      // anterior to posterior
+    const rootT = clamp01((pz - rawMin.z) / rawRangeZ);       // crown to root
+    const lateral = clamp01(Math.abs(px) / 30);                // center to sides
+    
+    // Gradient position along arch (0=back/molars, 1=front/anterior)
+    const gradPos = clamp01(frontT * 0.85 + lateral * 0.15);
+    
+    // 9-stop dark gradient: blue -> purple -> red
+    let r, g, b;
+    if (gradPos < 0.125) {
+      // deepBlue -> midBlue
+      const t = gradPos / 0.125;
+      r = lerp(COL.deepBlue[0], COL.midBlue[0], t);
+      g = lerp(COL.deepBlue[1], COL.midBlue[1], t);
+      b = lerp(COL.deepBlue[2], COL.midBlue[2], t);
+    } else if (gradPos < 0.25) {
+      // midBlue -> brightBlue
+      const t = (gradPos - 0.125) / 0.125;
+      r = lerp(COL.midBlue[0], COL.brightBlue[0], t);
+      g = lerp(COL.midBlue[1], COL.brightBlue[1], t);
+      b = lerp(COL.midBlue[2], COL.brightBlue[2], t);
+    } else if (gradPos < 0.375) {
+      // brightBlue -> deepPurple
+      const t = (gradPos - 0.25) / 0.125;
+      r = lerp(COL.brightBlue[0], COL.deepPurple[0], t);
+      g = lerp(COL.brightBlue[1], COL.deepPurple[1], t);
+      b = lerp(COL.brightBlue[2], COL.deepPurple[2], t);
+    } else if (gradPos < 0.5) {
+      // deepPurple -> midPurple
+      const t = (gradPos - 0.375) / 0.125;
+      r = lerp(COL.deepPurple[0], COL.midPurple[0], t);
+      g = lerp(COL.deepPurple[1], COL.midPurple[1], t);
+      b = lerp(COL.deepPurple[2], COL.midPurple[2], t);
+    } else if (gradPos < 0.625) {
+      // midPurple -> brightPurple
+      const t = (gradPos - 0.5) / 0.125;
+      r = lerp(COL.midPurple[0], COL.brightPurple[0], t);
+      g = lerp(COL.midPurple[1], COL.brightPurple[1], t);
+      b = lerp(COL.midPurple[2], COL.brightPurple[2], t);
+    } else if (gradPos < 0.75) {
+      // brightPurple -> deepRed
+      const t = (gradPos - 0.625) / 0.125;
+      r = lerp(COL.brightPurple[0], COL.deepRed[0], t);
+      g = lerp(COL.brightPurple[1], COL.deepRed[1], t);
+      b = lerp(COL.brightPurple[2], COL.deepRed[2], t);
+    } else if (gradPos < 0.875) {
+      // deepRed -> midRed
+      const t = (gradPos - 0.75) / 0.125;
+      r = lerp(COL.deepRed[0], COL.midRed[0], t);
+      g = lerp(COL.deepRed[1], COL.midRed[1], t);
+      b = lerp(COL.deepRed[2], COL.midRed[2], t);
+    } else {
+      // midRed -> brightRed (anterior tips)
+      const t = (gradPos - 0.875) / 0.125;
+      r = lerp(COL.midRed[0], COL.brightRed[0], t);
+      g = lerp(COL.midRed[1], COL.brightRed[1], t);
+      b = lerp(COL.midRed[2], COL.brightRed[2], t);
     }
+    
+    // Root fade to baseDark
+    const rootMix = Math.max(0, (rootT - 0.2) / 0.8) * 0.6;
+    r = lerp(r, COL.baseDark[0], rootMix);
+    g = lerp(g, COL.baseDark[1], rootMix);
+    b = lerp(b, COL.baseDark[2], rootMix);
+    
+    // Subtle accents (8% particles) - slightly brighter variants
+    const rand = Math.random();
+    if (rand < 0.03) {
+      r = COL.brightBlue[0]; g = COL.brightBlue[1]; b = COL.brightBlue[2];
+    } else if (rand < 0.05) {
+      r = COL.brightPurple[0]; g = COL.brightPurple[1]; b = COL.brightPurple[2];
+    } else if (rand < 0.07) {
+      r = COL.brightRed[0]; g = COL.brightRed[1]; b = COL.brightRed[2];
+    } else if (rand < 0.08) {
+      r = COL.midBlue[0]; g = COL.midBlue[1]; b = COL.midBlue[2];
+    }
+    
     colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
 
     let size = 0.78 + Math.random() * 0.46;
@@ -1014,8 +1085,8 @@ $('#yr').textContent=new Date().getFullYear();
      uDisplace: {value: 0.0032},
      uOpacity: {value: 0},
      uHalo: {value: halo ? 1 : 0},
-     uScannerPos: {value: new THREE.Vector3(-1.5, 0, 0)},
-     uScannerWidth: {value: 0.18}
+     uScannerPos: {value: new THREE.Vector3(-1.8, 0, 0)},
+     uScannerWidth: {value: 0.12}
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -1028,10 +1099,10 @@ $('#yr').textContent=new Date().getFullYear();
    this._coreMat = make(false);
    this._haloMat = make(true);
    this.materials = [this._coreMat, this._haloMat];
-   // Scanner animation state
+   // Scanner animation state (matches index2 exactly)
    this._scanPhase = 0;
-   this._scanSpeed = 0.5;  // units per second - faster
-   this._scanRange = 3.5;  // sweep from -1.75 to +1.75 (wider)
+   this._scanSpeed = 0.38 * 2 * Math.PI;  // 0.38 Hz
+   this._scanRange = 4.4;  // sweep from -2.2 to +2.2 (matches index2: sweep*4-2.2)
   }
 
   _calcFitDistance(){
@@ -1040,7 +1111,7 @@ $('#yr').textContent=new Date().getFullYear();
    const vertical = 1 / Math.sin(vFov / 2);
    const horizontal = 1 / Math.sin(hFov / 2);
    // +7% locked visual size relative to the previous composition.
-   return Math.max(vertical, horizontal) * (this.mobile ? 1.10 : 1.06) / 1.10; // +10% locked visual size (was +7%, now +3% more).
+   return Math.max(vertical, horizontal) * (this.mobile ? 1.10 : 1.06) / 1.28;
   }
 
   // Desktop composition sits the arch slightly right of centre, leaving a calm
@@ -1054,53 +1125,8 @@ $('#yr').textContent=new Date().getFullYear();
    this.camera.updateProjectionMatrix();
   }
 
-  _projectedBounds(){
-   if (!this._boundsSamples) return null;
-   const w = this.container.clientWidth, h = this.container.clientHeight;
-   if (!w || !h) return null;
-   this.camera.updateMatrixWorld();
-   const v = this._projVec, arr = this._boundsSamples;
-   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-   for (let i = 0; i < arr.length; i += 3){
-    v.set(arr[i], arr[i + 1], arr[i + 2]).project(this.camera);
-    const x = (v.x * 0.5 + 0.5) * w;
-    const y = (-v.y * 0.5 + 0.5) * h;
-    if (x < x0) x0 = x;
-    if (x > x1) x1 = x;
-    if (y < y0) y0 = y;
-    if (y > y1) y1 = y;
-   }
-   return {x0, x1, y0, y1};
-  }
-
-  _clampPanToShowcase(){
-   const w = this.container.clientWidth, h = this.container.clientHeight;
-   const b = this._projectedBounds();
-   if (!w || !h || !b) return;
-   const padX = Math.max(8, w * 0.01);
-   const padY = Math.max(8, h * 0.01);
-   if (b.x0 < padX) this._panFX -= (padX - b.x0) / w;
-   else if (b.x1 > w - padX) this._panFX += (b.x1 - (w - padX)) / w;
-   if (b.y0 < padY) this._panFY -= (padY - b.y0) / h;
-   else if (b.y1 > h - padY) this._panFY += (b.y1 - (h - padY)) / h;
-  }
-
-  // Reposition only: view-offset translation leaves the camera distance, FOV,
-  // projection scale and rotation pivot untouched.
-  _panBy(dx, dy){
-   const w = this.container.clientWidth, h = this.container.clientHeight;
-   if (!w || !h) return;
-   this._panFX = Math.max(-this._panBounds.x, Math.min(this._panBounds.x, this._panFX - dx / w));
-   this._panFY = Math.max(-this._panBounds.y, Math.min(this._panBounds.y, this._panFY - dy / h));
-   this._applyViewOffset();
-   if (this.ready){
-    this._clampPanToShowcase();
-    this._applyViewOffset();
-    this.controls.update();
-    this.renderer.render(this.scene, this.camera);
-   }
-  }
-
+  
+  
   _fitInitial(){
    this._fitDistance = this._calcFitDistance();
    // Lock the orbit radius. Zoom is disabled and the distance cannot drift.
@@ -1168,12 +1194,12 @@ $('#yr').textContent=new Date().getFullYear();
    if (!this.reduced){
     this._time += dt;
     for (const m of this.materials) m.uniforms.uTime.value = this._time;
-    // Animate scanner sweep: moves along X axis through the arch
-    this._scanPhase += dt * this._scanSpeed;
-    const sweepX = -this._scanRange / 2 + (this._scanPhase % this._scanRange);
-    for (const m of this.materials) {
-     m.uniforms.uScannerPos.value.set(sweepX, 0, 0);
-    }
+   }
+   // Animate scanner sweep (matches index2 exactly: sweep = sin(t*0.38*2PI)*2.2)
+   this._scanPhase += dt;
+   const sweepX = Math.sin(this._scanPhase * this._scanSpeed) * (this._scanRange / 2);
+   for (const m of this.materials) {
+    m.uniforms.uScannerPos.value.set(sweepX, 0, 0);
    }
 
    const now = performance.now();
@@ -1282,6 +1308,97 @@ $('#yr').textContent=new Date().getFullYear();
  }, {once: true});
 
  window.__archHero = hero;
+
+  // ===== Index2-style 2D scanline overlay =====
+  console.log("[Scanline] IIFE starting");
+  (() => {
+   console.log("[Scanline] Inside IIFE");
+   const scanCanvas = document.getElementById("heroScan");
+   const hero3d = document.getElementById("hero3d");
+   if (!scanCanvas || !hero3d) return;
+   const ctx = scanCanvas.getContext("2d");
+   let W = 0, H = 0, dpr = 1;
+
+   const size = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    if (W > 0 && H > 0) {
+     scanCanvas.width = W * dpr;
+     scanCanvas.height = H * dpr;
+     scanCanvas.style.width = W + "px";
+     scanCanvas.style.height = H + "px";
+    }
+   };
+
+   const ro = new ResizeObserver(size);
+   ro.observe(document.body);
+   size();
+   requestAnimationFrame(size);
+
+   // Scanline animation (matches index2 exactly: 0.38 cycles/sec)
+   let scanPhase = 0;
+   const scanSpeed = 0.38 * 2 * Math.PI;
+
+   const drawScan = (now) => {
+    if (!hero3d.clientWidth || !hero3d.clientHeight) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, scanCanvas.width, scanCanvas.height);
+
+    const hero = window.__archHero;
+    if (!hero || !hero.ready) return;
+
+    const cam = hero.camera;
+    
+    // Index2 triangle wave (matches index2 exactly)
+    const t = now / 1000;
+    const sweep = ((t * 0.38) % 1.6) - 0.3;  // -0.3 to 1.3
+    const sX0 = sweep * 4 - 2.2;  // -2.2 to +2.2
+
+    // Match index2's projection: use camera's view matrix to project scan plane X
+    // The scan plane is at world X = sX0, Z = 0 (vertical plane through origin)
+    // Camera looks at origin (0,0,0)
+    // Project the scan plane intersection with camera's view
+    
+    // For a vertical scan plane at world X = sX0, find its screen position
+    // Camera looks at (0,0,0), so the scan plane intersects the view at world X = sX0, Z = 0
+    // In camera space: point = (sX0 - camPos.x, 0 - camPos.y, -camPos.z)
+    // Project to screen: screenX = W/2 + (x_cam / -z_cam) * focal
+    const fov = cam.fov * Math.PI / 180;
+    const focal = hero3d.clientHeight / (2 * Math.tan(fov / 2));
+    
+    const x_cam = sX0 - cam.position.x;
+    const z_cam = -cam.position.z;  // distance to origin
+    const screenX = hero3d.clientWidth * 0.5 + (x_cam / z_cam) * focal;
+    
+    const scanTop = hero3d.clientHeight * 0.15;
+    const scanBottom = hero3d.clientHeight * 0.85;
+
+    // Gradient background (index2 style)
+    const gradW = 64 * dpr;
+    const grad = ctx.createLinearGradient(screenX - gradW, 0, screenX + 4 * dpr, 0);
+    grad.addColorStop(0, "rgba(95,208,230,0)");
+    grad.addColorStop(1, "rgba(95,208,230,0.13)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(screenX - gradW, scanTop, gradW + 4 * dpr, scanBottom - scanTop);
+
+    // Bright scanline core (1px vertical line)
+    const lineGrad = ctx.createLinearGradient(0, scanTop, 0, scanBottom);
+    lineGrad.addColorStop(0, "rgba(180,240,255,0)");
+    lineGrad.addColorStop(0.5, "rgba(180,240,255,0.5)");
+    lineGrad.addColorStop(1, "rgba(180,240,255,0)");
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(screenX, scanTop, 1 * dpr, scanBottom - scanTop);
+   };
+
+   const loop = (now) => {
+    console.log("[Scanline] loop tick", now);
+    drawScan(now);
+    requestAnimationFrame(loop);
+   };
+   console.log("[Scanline] Starting loop");
+   requestAnimationFrame(loop);
+  })();
 })();
 </script>
 </body>

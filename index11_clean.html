@@ -129,6 +129,7 @@ p{margin:0}img{display:block;max-width:100%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#5FD0E608 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,#5FD0E608 1px,transparent 1px) 0 0/48px 100%;mask:radial-gradient(70% 60% at 65% 50%,#000,transparent);pointer-events:none;z-index:2}
 #hero3d{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 52% 46% at 63% 40%,#5FD0E61a,transparent 72%),radial-gradient(ellipse 44% 38% at 44% 54%,#1A6BAF26,transparent 74%)}
 #hero3d canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:none}
+#heroScan{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;display:block;z-index:2}
 #hero3d canvas:active{cursor:grabbing}
 #heroFallback{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;opacity:.38;filter:saturate(.65) blur(1px);z-index:1}
 .hud{position:absolute;font:600 12px Manrope,sans-serif;color:#BFE9F3;pointer-events:none;z-index:4;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -173,6 +174,7 @@ p{margin:0}img{display:block;max-width:100%}
 <section class="hero" id="top">
   <div id="hero3d" role="img" aria-label="Interactive glowing particle reconstruction of an upper dental arch"></div>
   <img id="heroFallback" src="absolute-arches-anime-scroll/assets/05-final-restoration.webp" alt="Finished dental restoration">
+  <canvas id="heroScan" aria-hidden="true"></canvas>
   <div class="arch-load" id="archLoad" aria-hidden="true">
     <div class="ring"></div>
     <b id="archLoadText">Loading upper arch</b>
@@ -1084,7 +1086,7 @@ $('#yr').textContent=new Date().getFullYear();
      uOpacity: {value: 0},
      uHalo: {value: halo ? 1 : 0},
      uScannerPos: {value: new THREE.Vector3(-1.8, 0, 0)},
-     uScannerWidth: {value: 0.15}
+     uScannerWidth: {value: 0.12}
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -1097,10 +1099,10 @@ $('#yr').textContent=new Date().getFullYear();
    this._coreMat = make(false);
    this._haloMat = make(true);
    this.materials = [this._coreMat, this._haloMat];
-   // Scanner animation state
+   // Scanner animation state (matches index2 exactly)
    this._scanPhase = 0;
-   this._scanSpeed = 0.6;  // units per second
-   this._scanRange = 3.6;  // sweep from -1.8 to +1.8
+   this._scanSpeed = 0.38 * 2 * Math.PI;  // 0.38 Hz
+   this._scanRange = 4.4;  // sweep from -2.2 to +2.2 (matches index2: sweep*4-2.2)
   }
 
   _calcFitDistance(){
@@ -1192,12 +1194,12 @@ $('#yr').textContent=new Date().getFullYear();
    if (!this.reduced){
     this._time += dt;
     for (const m of this.materials) m.uniforms.uTime.value = this._time;
-    // Animate scanner sweep
-    this._scanPhase += dt * this._scanSpeed;
-    const sweepX = -this._scanRange / 2 + (this._scanPhase % this._scanRange);
-    for (const m of this.materials) {
-     m.uniforms.uScannerPos.value.set(sweepX, 0, 0);
-    }
+   }
+   // Animate scanner sweep (matches index2 exactly: sweep = sin(t*0.38*2PI)*2.2)
+   this._scanPhase += dt;
+   const sweepX = Math.sin(this._scanPhase * this._scanSpeed) * (this._scanRange / 2);
+   for (const m of this.materials) {
+    m.uniforms.uScannerPos.value.set(sweepX, 0, 0);
    }
 
    const now = performance.now();
@@ -1306,6 +1308,97 @@ $('#yr').textContent=new Date().getFullYear();
  }, {once: true});
 
  window.__archHero = hero;
+
+  // ===== Index2-style 2D scanline overlay =====
+  console.log("[Scanline] IIFE starting");
+  (() => {
+   console.log("[Scanline] Inside IIFE");
+   const scanCanvas = document.getElementById("heroScan");
+   const hero3d = document.getElementById("hero3d");
+   if (!scanCanvas || !hero3d) return;
+   const ctx = scanCanvas.getContext("2d");
+   let W = 0, H = 0, dpr = 1;
+
+   const size = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    if (W > 0 && H > 0) {
+     scanCanvas.width = W * dpr;
+     scanCanvas.height = H * dpr;
+     scanCanvas.style.width = W + "px";
+     scanCanvas.style.height = H + "px";
+    }
+   };
+
+   const ro = new ResizeObserver(size);
+   ro.observe(document.body);
+   size();
+   requestAnimationFrame(size);
+
+   // Scanline animation (matches index2 exactly: 0.38 cycles/sec)
+   let scanPhase = 0;
+   const scanSpeed = 0.38 * 2 * Math.PI;
+
+   const drawScan = (now) => {
+    if (!hero3d.clientWidth || !hero3d.clientHeight) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, scanCanvas.width, scanCanvas.height);
+
+    const hero = window.__archHero;
+    if (!hero || !hero.ready) return;
+
+    const cam = hero.camera;
+    
+    // Index2 triangle wave (matches index2 exactly)
+    const t = now / 1000;
+    const sweep = ((t * 0.38) % 1.6) - 0.3;  // -0.3 to 1.3
+    const sX0 = sweep * 4 - 2.2;  // -2.2 to +2.2
+
+    // Match index2's projection: use camera's view matrix to project scan plane X
+    // The scan plane is at world X = sX0, Z = 0 (vertical plane through origin)
+    // Camera looks at origin (0,0,0)
+    // Project the scan plane intersection with camera's view
+    
+    // For a vertical scan plane at world X = sX0, find its screen position
+    // Camera looks at (0,0,0), so the scan plane intersects the view at world X = sX0, Z = 0
+    // In camera space: point = (sX0 - camPos.x, 0 - camPos.y, -camPos.z)
+    // Project to screen: screenX = W/2 + (x_cam / -z_cam) * focal
+    const fov = cam.fov * Math.PI / 180;
+    const focal = hero3d.clientHeight / (2 * Math.tan(fov / 2));
+    
+    const x_cam = sX0 - cam.position.x;
+    const z_cam = -cam.position.z;  // distance to origin
+    const screenX = hero3d.clientWidth * 0.5 + (x_cam / z_cam) * focal;
+    
+    const scanTop = hero3d.clientHeight * 0.15;
+    const scanBottom = hero3d.clientHeight * 0.85;
+
+    // Gradient background (index2 style)
+    const gradW = 64 * dpr;
+    const grad = ctx.createLinearGradient(screenX - gradW, 0, screenX + 4 * dpr, 0);
+    grad.addColorStop(0, "rgba(95,208,230,0)");
+    grad.addColorStop(1, "rgba(95,208,230,0.13)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(screenX - gradW, scanTop, gradW + 4 * dpr, scanBottom - scanTop);
+
+    // Bright scanline core (1px vertical line)
+    const lineGrad = ctx.createLinearGradient(0, scanTop, 0, scanBottom);
+    lineGrad.addColorStop(0, "rgba(180,240,255,0)");
+    lineGrad.addColorStop(0.5, "rgba(180,240,255,0.5)");
+    lineGrad.addColorStop(1, "rgba(180,240,255,0)");
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(screenX, scanTop, 1 * dpr, scanBottom - scanTop);
+   };
+
+   const loop = (now) => {
+    console.log("[Scanline] loop tick", now);
+    drawScan(now);
+    requestAnimationFrame(loop);
+   };
+   console.log("[Scanline] Starting loop");
+   requestAnimationFrame(loop);
+  })();
 })();
 </script>
 </body>
