@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absolute Arches — Precision, in Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precision lab talking bench-to-bench with US lab owners — confident, technical, quiet.
+   IDEA: the CAD workstation at night — a live point-cloud scan of an arch, HUD readouts, a shift clock.
+   PICTURE: a rotating 3D scan of a full dental arch, swept by a scan plane, steerable with the mouse.
+   COLOUR+TYPE: logo navy #0E2C62 → near-black #030916, arch blue #4A8FBC, scan cyan #5FD0E6; Manrope + Inter.
+   LAYOUT: dark scan hero → marquee → night-shift dial → bento services → pinned process → quality → partner form. */
+:root{color-scheme:light dark;--deep:#030916;--navy:#071530;--navy2:#0E2C62;--blue:#11538A;--sky:#4A8FBC;--glow:#5FD0E6;
+--bg:light-dark(#ffffff,#060F22);--bg2:light-dark(#F1F5FA,#0A1730);--ink:light-dark(#0B1730,#E8EEF7);--mute:light-dark(#4D5B73,#A3B1C7);
+--line:light-dark(#DCE4EE,#1A2C4C);--card:light-dark(#ffffff,#0D1E3D);--acc:light-dark(#11538A,#7CC0EA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.025em}
+h2{font-size:clamp(32px,4.4vw,56px);font-weight:800}h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}img{display:block;max-width:100%}
+.band{padding:clamp(64px,9vw,128px) max(5vw,18px)}.wrap{max-width:1240px;margin:0 auto}
+.kick{font:600 14px Manrope,sans-serif;color:var(--acc);margin-bottom:16px;display:flex;gap:10px;align-items:center}
+.kick::before{content:"";width:28px;height:2px;background:currentColor}
+.lead{font-size:18px;color:var(--mute);max-width:60ch;margin-top:20px}
+.dark{background:var(--deep);color:#fff;--mute:#9FB3CF;--acc:#7CC0EA;--line:#ffffff1a;--card:#0A1834}
+.grad{background:linear-gradient(90deg,#8EC3E8,#5FD0E6 60%,#B8F1FA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:700 15px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;will-change:transform}
+.btn.pri{background:linear-gradient(135deg,#1A6BAF,#4A8FBC 55%,#5FD0E6);color:#fff;box-shadow:0 10px 30px -10px #5FD0E6aa,inset 0 1px 0 #ffffff40}
+.btn.pri:hover{box-shadow:0 16px 40px -10px #5FD0E6}
+.btn.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff40;backdrop-filter:blur(8px)}.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px #fff}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px;border-radius:8px}
+.ph{background:repeating-linear-gradient(135deg,#5FD0E61f 0 6px,transparent 6px 12px);border:1px dashed #5FD0E6aa;border-radius:6px;padding:0 6px;white-space:nowrap}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* ===== Anime scroll story (from file 1), scoped under .aa-story to avoid conflicts ===== */
+.aa-story{--bg:#080d13;--ivory:#e8f0f8;--muted:#90b0c0;--cyan:#005090;--bronze:#106090;--line:rgba(232,240,248,.18);background:var(--bg);color:var(--ivory);font-family:"DM Sans",sans-serif}
+.aa-story .story{height:600vh;position:relative}
+.aa-story .story-pin{position:sticky;top:0;height:100svh;min-height:620px;overflow:hidden;background:#080d13;isolation:isolate}
+.aa-story .scene{position:absolute;inset:0;opacity:0;transform:scale(1.08);will-change:transform,opacity;overflow:hidden}
+.aa-story .scene:first-child{opacity:1;transform:scale(1)}
+.aa-story .scene img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:saturate(.84) contrast(1.08);transform:scale(1.04);will-change:transform}
+.aa-story .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,9,14,.88) 0%,rgba(4,9,14,.57) 35%,rgba(4,9,14,.08) 75%),linear-gradient(0deg,rgba(4,9,14,.58),transparent 38%,rgba(4,9,14,.2));pointer-events:none}
+.aa-story .scene-shade{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 70% 45%,transparent 20%,rgba(3,7,11,.35) 100%);pointer-events:none}
+.aa-story .scene-content{position:absolute;z-index:3;left:9vw;top:50%;transform:translateY(-42%);max-width:520px;opacity:0;will-change:transform,opacity}
+.aa-story .scene-number{font:500 15px "Cormorant Garamond",serif;color:var(--bronze);letter-spacing:.1em;margin-bottom:8px}
+.aa-story .scene-title{font:500 clamp(38px,5.2vw,76px)/.93 "Cormorant Garamond",serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+.aa-story .scene-kicker{font:10px "IBM Plex Mono",monospace;letter-spacing:.38em;color:var(--bronze);text-transform:uppercase;margin-bottom:24px}
+.aa-story .scene-desc{font-size:15px;line-height:1.75;color:#d0d6d6;max-width:360px;margin:0}
+.aa-story .scene-rule{height:1px;width:72px;background:var(--cyan);margin:26px 0 0;transform-origin:left}
+.aa-story .tech-tag{position:absolute;z-index:4;right:6vw;bottom:11vh;color:rgba(237,234,226,.72);font:9px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;writing-mode:vertical-rl}
+.aa-story .scanline{position:absolute;z-index:2;left:0;right:0;height:1px;top:0;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 18px 2px rgba(103,216,238,.5);opacity:0;pointer-events:none}
+.aa-story .orbit{position:absolute;z-index:2;width:55vw;height:55vw;right:-12vw;top:10%;border:1px solid rgba(103,216,238,.17);border-radius:50%;opacity:.4;transform:rotate(-22deg) scaleY(.38);pointer-events:none}
+.aa-story .orbit:before,.aa-story .orbit:after{content:"";position:absolute;inset:8%;border:1px solid rgba(198,168,138,.2);border-radius:50%}
+.aa-story .orbit:after{inset:20%;border-color:rgba(103,216,238,.13)}
+.aa-story .hud{position:absolute;z-index:10;left:5vw;right:5vw;bottom:34px;display:flex;align-items:center;gap:22px}
+.aa-story .hud-label{font:9px "IBM Plex Mono",monospace;letter-spacing:.2em;color:rgba(237,234,226,.65);white-space:nowrap}
+.aa-story .progress{height:1px;background:rgba(255,255,255,.2);flex:1;position:relative}
+.aa-story .progress-fill{height:2px;width:0;background:var(--cyan);box-shadow:0 0 10px rgba(103,216,238,.65);transform-origin:left}
+.aa-story .counter{font:11px "IBM Plex Mono",monospace;color:var(--bronze);white-space:nowrap}
+.aa-story .side-steps{position:absolute;z-index:10;right:5vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:13px}
+.aa-story .step-dot{width:5px;height:5px;border-radius:50%;background:rgba(237,234,226,.3);transition:all .35s}
+.aa-story .step-dot.active{background:var(--cyan);box-shadow:0 0 12px var(--cyan);transform:scale(1.8)}
+@media(max-width:700px){
+.aa-story .story-pin{min-height:560px}
+.aa-story .scene img{object-position:58% center}
+.aa-story .scene:after{background:linear-gradient(90deg,rgba(4,9,14,.82),rgba(4,9,14,.28)),linear-gradient(0deg,rgba(4,9,14,.55),transparent 45%)}
+.aa-story .scene-content{left:7vw;right:12vw;top:auto;bottom:18%;transform:none}
+.aa-story .scene-title{font-size:clamp(36px,10vw,58px)}
+.aa-story .scene-desc{font-size:13px}
+.aa-story .tech-tag{right:4vw;bottom:17vh;font-size:8px}
+.aa-story .hud{left:7vw;right:7vw;bottom:24px;gap:12px}
+.aa-story .hud-label{font-size:8px}
+.aa-story .side-steps{right:7vw;top:40%;gap:12px}
+.aa-story .orbit{width:90vw;height:90vw;right:-45vw;top:15%}
+}
+@media(prefers-reduced-motion:reduce){.aa-story *,.aa-story *:before,.aa-story *:after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<style>
+.pre{position:fixed;inset:0;z-index:200;background:var(--deep);display:grid;place-items:center;transition:opacity .7s,visibility .7s}
+.pre.gone{opacity:0;visibility:hidden}
+.pre div{width:min(260px,60vw);text-align:center}
+.pre img{width:100%;opacity:0;animation:pin .9s .1s forwards}
+.pre i{display:block;height:2px;margin-top:22px;background:linear-gradient(90deg,transparent,#5FD0E6,transparent);transform:scaleX(0);animation:bar 1.1s .2s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes pin{to{opacity:1}}@keyframes bar{to{transform:scaleX(1)}}
+</style>
+<div class="pre" id="pre" aria-hidden="true"><div><img src="Absolute Arches Landing Page/logo-white.svg" alt=""><i></i></div></div>
+
+<style>
+.nav{position:fixed;inset:14px max(3vw,10px) auto;z-index:50;border-radius:20px;transition:background .4s,box-shadow .4s,transform .4s}
+.nav.solid{background:#071530cc;backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 1px #ffffff14,0 20px 40px -20px #000}
+.nav.hide{transform:translateY(-120%)}
+.nav .in{display:flex;align-items:center;gap:20px;height:64px;padding:0 10px 0 18px}
+.nav .logo img{height:50px;width:auto}
+.nav ul{display:flex;gap:2px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{color:#C9D7EA;text-decoration:none;font:600 14px Manrope,sans-serif;padding:10px 14px;border-radius:999px;transition:background .2s,color .2s}
+.nav ul a:hover,.nav ul a.on{background:#ffffff14;color:#fff}
+.nav .btn{min-height:46px;padding:0 20px;font-size:14px}
+.burger{display:none;margin-left:auto;width:46px;height:46px;border-radius:14px;border:0;background:#ffffff14;color:#fff;cursor:pointer}
+@media(max-width:980px){.nav ul{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;background:#071530f7;border-radius:20px;padding:10px;box-shadow:0 0 0 1px #ffffff14}
+.nav.open ul{display:flex}.nav ul a{display:block;padding:14px}.burger{display:grid;place-items:center}.nav .cta{display:none}}
+</style>
+<header class="nav" id="nav"><div class="in">
+  <a class="logo" href="#top" aria-label="Absolute Arches home"><img src="Absolute Arches Landing Page/logo-white.svg" alt="Absolute Arches"></a>
+  <ul id="menu"><li><a href="#shift">Overnight</a></li><li><a href="#services">Services</a></li><li><a href="#how">How it works</a></li><li><a href="#why">Why outsource</a></li><li><a href="#quality">Quality</a></li></ul>
+  <a class="btn pri cta mag" href="#partner">Send a test case</a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+</div></header>
+
+<style>
+.hero{position:relative;min-height:max(720px,100svh);background:radial-gradient(900px 600px at 70% 45%,#0E2C62 0,#071530 45%,#030916 100%);color:#fff;overflow:hidden;display:flex;flex-direction:column}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#5FD0E608 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,#5FD0E608 1px,transparent 1px) 0 0/48px 100%;mask:radial-gradient(70% 60% at 65% 50%,#000,transparent);pointer-events:none}
+#scan{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}#scan:active{cursor:grabbing}
+.hud{position:absolute;font:600 12px Manrope,sans-serif;color:#BFE9F3;pointer-events:none;z-index:2;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.hud b{display:inline-block;padding:6px 10px;border-radius:8px;background:#0B1F45b3;border:1px solid #5FD0E640;backdrop-filter:blur(6px);font-weight:600}
+.hud i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.h1{top:20%;right:8%}.h2{top:66%;right:30%}.h3{top:44%;right:3%}
+.hcopy{position:relative;z-index:3;margin-top:auto;padding:0 max(5vw,18px) 40px;pointer-events:none}
+.hcopy .wrap>*{pointer-events:auto}
+.pill{display:inline-flex;gap:8px;align-items:center;font:600 13px Manrope,sans-serif;color:#BFE9F3;background:#5FD0E612;border:1px solid #5FD0E640;padding:8px 14px;border-radius:999px;margin-bottom:22px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.hero h1{font-size:clamp(44px,6.4vw,100px);font-weight:800;line-height:1;letter-spacing:-.045em}
+.rot{position:relative;display:inline-grid;vertical-align:top;overflow:hidden;height:1.1em;line-height:1.05}.rot>span{white-space:nowrap}
+.rot>span{grid-area:1/1;background:linear-gradient(90deg,#8EC3E8,#5FD0E6 60%,#B8F1FA);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(110%);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.rot>span.on{transform:none;opacity:1}.rot>span.out{transform:translateY(-110%);opacity:0}
+.l1,.l2{display:block}.l2{margin-top:.04em}
+.arch{color:transparent;-webkit-text-stroke:1.5px #8EC3E8}
+.sub{font:700 clamp(19px,1.9vw,26px)/1.3 Manrope,sans-serif;color:#E8F3FB;margin-top:22px;max-width:34ch;letter-spacing:-.01em;opacity:0;transform:translateY(14px);transition:opacity .9s 1s,transform .9s 1s}
+.ready .sub{opacity:1;transform:none}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.hero h1 .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.ready .hero h1 .w>span{transform:none}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;margin-top:26px}
+.hrow p{color:#B6C5DA;font-size:18px;max-width:52ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.drag{font-size:13px;color:#7F93B3;margin-top:14px;display:flex;gap:8px;align-items:center}
+.ticker{position:relative;z-index:3;border-top:1px solid #ffffff14;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#03091699;backdrop-filter:blur(8px)}
+.ticker div{padding:20px max(2vw,14px);border-left:1px solid #ffffff14}.ticker div:first-child{border-left:0}
+.ticker b{font:700 16px Manrope,sans-serif;display:block}.ticker p{font-size:13.5px;color:#8DA2C2}
+@media(max-width:900px){.hrow{grid-template-columns:1fr}.ticker{grid-template-columns:1fr 1fr}.ticker div:nth-child(3){border-left:0}.ticker div:nth-child(n+3){border-top:1px solid #ffffff14}.h2,.h3{display:none}.h1{top:16%;right:5%}}
+@media(max-width:600px){.hero{min-height:auto}.hcopy{margin-top:56vh}#scan{height:62vh}.hero h1{font-size:44px}}
+@media(min-width:601px) and (max-width:900px){.hcopy{margin-top:42vh}}
+#hero3d{position:absolute;top:0;right:0;width:56%;height:68%;z-index:1}
+#hero3d canvas{display:block;width:100%;height:100%;cursor:grab}
+#hero3d canvas:active{cursor:grabbing}
+#heroFallback{display:none;position:absolute;top:0;right:0;width:56%;height:68%;object-fit:contain;opacity:.9;z-index:1}
+.model-toggle{position:absolute;z-index:4;top:102px;right:5vw;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){#hero3d{width:66%;height:56%}#heroFallback{width:66%;height:56%}.model-toggle{top:92px}}
+@media(max-width:600px){#hero3d{width:100%;height:46%;top:4%}#heroFallback{width:100%;height:46%;top:4%}.model-toggle{top:86px}}
+.model-toggle button{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid #5fd0e655;background:#07153099;backdrop-filter:blur(8px);color:#BFE9F3;font:600 13px Manrope,sans-serif;cursor:pointer;transition:all .25s}
+.model-toggle button:hover{background:#0e2c62bb;color:#fff}
+.model-toggle button.active{background:linear-gradient(135deg,#1A6BAF,#5FD0E6);border-color:transparent;color:#fff;box-shadow:0 6px 20px -8px #5fd0e6}
+</style>
+<section class="hero" id="top">
+  <div id="hero3d" aria-label="Interactive 3D view of dental STL models"></div>
+  <img id="heroFallback" src="absolute-arches-anime-scroll/assets/05-final-restoration.webp" alt="Finished dental restoration">
+  <div class="model-toggle" role="group" aria-label="Choose STL model">
+    <button id="toothBtn0" class="active" type="button">FP1 Design</button>
+    <button id="toothBtn1" type="button">Teeth</button>
+  </div>
+  <div class="hud h1"><i></i><b>3D model · STL loaded</b></div>
+  <div class="hud h3"><i></i><b id="hudPts">Loading model…</b></div>
+  <div class="hud h2"><i></i><b id="hudName">FP1 Design</b></div>
+  <div class="hcopy"><div class="wrap">
+    <div class="pill"><i></i>Lab-to-lab only · Built for US dental laboratories</div>
+    <h1 id="h1" aria-label="Absolute precision. Arch after arch."><span class="l1" aria-hidden="true">Absolute <span class="rot" id="rot"><span class="on">precision.</span><span>fit.</span><span>discretion.</span><span>capacity.</span></span></span><span class="l2" aria-hidden="true"><span class="w"><span class="arch">Arch after arch.</span></span></span></h1>
+    <p class="sub">Your design room and production floor — without building either.</p>
+    <div class="hrow">
+      <div><p>We design and manufacture crown &amp; bridge, implant crowns, All-on-X prostheses and surgical guides for dental laboratories. You focus on winning dentists. We make the cases, under your name.</p>
+      <div class="drag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to rotate 360° · scroll to zoom</div></div>
+      <div class="acts"><a class="btn pri mag" href="#partner">Send a test case <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn ghost mag" href="#services">See what we make</a></div>
+    </div>
+  </div></div>
+  <div class="ticker">
+    <div><b>Overnight design</b><p>Send at close of business — wake up to designs.</p></div>
+    <div><b>Open STL workflow</b><p>Files from any intraoral or desktop scanner.</p></div>
+    <div><b><span class="ph">[X]</span> business days</b><p>Door-to-door for manufactured cases.</p></div>
+    <div><b>Partner pricing</b><p>Wholesale rates that leave room for your margin.</p></div>
+  </div>
+</section>
+
+<!-- ===== REPLACES "How it works" — anime scroll story from file 1 ===== -->
+<section class="aa-story" id="how" aria-label="The Absolute Arches six-stage process">
+ <div class="story">
+  <div class="story-pin">
+   <div class="orbit"></div>
+   <div class="scene" data-step="0"><img src="absolute-arches-anime-scroll/images-arches-lab/01-labscans.jpg" alt="Dental laboratory scan and digital capture"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">01</div><h2 class="scene-title">Lab scans</h2><div class="scene-kicker">Capture</div><p class="scene-desc">Your laboratory sends the case. We receive the digital scan and prepare the foundation for a precise restoration.</p><div class="scene-rule"></div></div><div class="tech-tag">01 / CASE INTAKE</div></div>
+   <div class="scene" data-step="1"><img src="absolute-arches-anime-scroll/images-arches-lab/02- digital scans.jpg" alt="Digital dental CAD design of a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">02</div><h2 class="scene-title">Digital design</h2><div class="scene-kicker">Plan</div><p class="scene-desc">The scan becomes a carefully planned digital restoration, shaped around the case requirements and intended outcome.</p><div class="scene-rule"></div></div><div class="tech-tag">02 / CAD DESIGN</div></div>
+   <div class="scene" data-step="2"><img src="absolute-arches-anime-scroll/images-arches-lab/03-milling.jpg" alt="Precision milling of a zirconia dental restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">03</div><h2 class="scene-title">Precision milling</h2><div class="scene-kicker">Manufacture</div><p class="scene-desc">Approved digital designs move into zirconia production, where controlled machining turns the design into a physical restoration.</p><div class="scene-rule"></div></div><div class="tech-tag">03 / ZIRCONIA PRODUCTION</div></div>
+   <div class="scene" data-step="3"><img src="absolute-arches-anime-scroll/images-arches-lab/04-precision.jpg" alt="Dental technician refining a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">04</div><h2 class="scene-title">Human craft</h2><div class="scene-kicker">Refine</div><p class="scene-desc">Digital precision meets experienced hands. A technician refines the restoration with attention to finish and natural detail.</p><div class="scene-rule"></div></div><div class="tech-tag">04 / TECHNICIAN FINISHING</div></div>
+   <div class="scene" data-step="4"><img src="absolute-arches-anime-scroll/images-arches-lab/05- final_v2_rbg.png" alt="Completed full arch implant restoration" style="width:auto;height:451px;object-fit:contain;position:absolute;right:8vw;top:50%;transform:translateY(-50%);filter:saturate(1) contrast(1);"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content" style="left:8vw;right:520px;max-width:400px;"><div class="scene-number">05</div><h2 class="scene-title">Final quality</h2><div class="scene-kicker">Verify</div><p class="scene-desc">The completed restoration is reviewed and prepared for delivery back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">05 / FINAL REVIEW</div></div>
+   <div class="scene" data-step="5"><img src="absolute-arches-anime-scroll/images-arches-lab/06-brand.jpg" alt="Absolute Arches premium case presentation"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">06</div><h2 class="scene-title">Brand signature</h2><div class="scene-kicker">Partner</div><p class="scene-desc">A trusted partner in digital dental excellence. Your finished case is carefully prepared and shipped back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">06 / READY FOR DELIVERY</div></div>
+   <div class="side-steps" aria-label="Journey progress"><span class="step-dot active"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+   <div class="hud"><span class="hud-label">THE AA PROCESS</span><div class="progress"><div class="progress-fill"></div></div><span class="counter">01 <span style="color:#7f898d">/ 06</span></span></div>
+  </div>
+ </div>
+</section>
+<!-- ===== END anime scroll story ===== -->
+
+<style>
+.mq{background:var(--deep);border-block:1px solid #ffffff12;overflow:hidden;padding:26px 0}
+.mq div{display:flex;gap:48px;width:max-content;animation:mq 38s linear infinite}
+.mq span{font:800 clamp(34px,5vw,64px) Manrope,sans-serif;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.2px #4A8FBC;white-space:nowrap;display:flex;gap:48px;align-items:center}
+.mq span:nth-child(odd){color:#E8F3FB;-webkit-text-stroke:0}
+.mq span::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 18px var(--glow)}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<style>
+.shift .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.dial{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto;touch-action:none}
+.dial svg{width:100%;height:100%;overflow:visible}
+.dial .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.ctr small{font:600 13px Manrope,sans-serif;color:#8DA2C2}.ctr b{font:800 clamp(34px,5vw,54px) Manrope,sans-serif;letter-spacing:-.03em;line-height:1.1}
+.ctr em{font-style:normal;font:600 14px Manrope,sans-serif;color:var(--glow)}
+.zones{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
+.zones button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #ffffff2a;background:transparent;color:#C9D7EA;font:600 14px Manrope,sans-serif;cursor:pointer;transition:all .2s}
+.zones button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+.rng{width:100%;accent-color:#5FD0E6;height:44px}
+.out{margin-top:16px;padding:22px;border-radius:20px;background:linear-gradient(140deg,#0E2C62,#0A1834);border:1px solid #4A8FBC44}
+.out h3{font-size:22px}.out p{color:#B6C5DA;margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:13.5px;color:#8DA2C2}
+.leg span{display:flex;gap:8px;align-items:center}.leg i{width:22px;height:6px;border-radius:3px}
+.tiny{font-size:13px;color:#6F84A6;margin-top:14px}
+@media(max-width:900px){.shift .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band shift dark" id="shift">
+  <div class="wrap">
+    <div class="rv">
+      <div class="kick">Work while you sleep</div>
+      <h2>Our day is <span class="grad">your night.</span></h2>
+      <p class="lead">Send at close of business in the US and wake up to designs. Pick your time zone and drag the dial to when you'd upload a case.</p>
+      <div class="zones" role="group" aria-label="Your time zone" id="zones"></div>
+      <label for="rng" style="font:600 14px Manrope,sans-serif;color:#C9D7EA">You upload at <span id="upT"></span></label>
+      <input class="rng" type="range" id="rng" min="0" max="1425" step="15" value="1050">
+      <div class="out" aria-live="polite"><h3 id="oT"></h3><p id="oP"></p></div>
+      <div class="leg"><span><i style="background:#4A8FBC"></i>Your lab hours</span><span><i style="background:#5FD0E6;box-shadow:0 0 10px #5FD0E6"></i>Our design shift</span></div>
+      <p class="tiny">Illustrative: lab hours shown as 8 AM–5 PM, our shift as standard India business hours.</p>
+    </div>
+    <div class="dial rv" id="dial"><svg viewBox="-260 -260 520 520" id="dsvg"></svg>
+      <div class="ctr"><small>Uploaded</small><b id="cT"></b><em id="cE"></em></div></div>
+  </div>
+</section>
+
+<style>
+.promise{background:var(--bg2)}
+.promise .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:56px;align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sp{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;overflow:hidden;transition:transform .3s,border-color .3s}
+.sp::before{content:"";position:absolute;inset:0;background:radial-gradient(360px circle at var(--x,50%) var(--y,50%),#4A8FBC26,transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.sp:hover::before{opacity:1}.sp:hover{border-color:#4A8FBC66}
+.ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#11538A,#5FD0E6);color:#fff;margin-bottom:18px;box-shadow:0 10px 24px -10px #4A8FBC}
+.pgrid p{color:var(--mute);font-size:15px;margin-top:6px}
+@media(max-width:860px){.promise .wrap{grid-template-columns:1fr;gap:32px}}
+@media(max-width:520px){.pgrid{grid-template-columns:1fr}}
+</style>
+<section class="band promise">
+  <div class="wrap">
+    <div class="rv"><div class="kick">Our promise to every partner lab</div><h2>We stay behind your name. Always.</h2>
+      <p class="lead">Your doctors are your business. Everything about how we work is built to protect that relationship.</p></div>
+    <div class="pgrid">
+      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Labs only</h3><p>We work only with labs. We never sell to, or contact, your dentists.</p></div>
+      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></div><h3>White-label by default</h3><p>Your name on the case, your box, your invoice.</p></div>
+      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div><h3>NDA before your first file</h3><p>Your doctor and patient data stays yours.</p></div>
+      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div><h3>No lock-in</h3><p>Design only, or design plus manufacturing — chosen per case.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.svc .head{display:flex;justify-content:space-between;gap:32px;align-items:end;flex-wrap:wrap;margin-bottom:40px}
+.tog{position:relative;display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:5px}
+.tog button{position:relative;z-index:1;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:700 14px Manrope,sans-serif;cursor:pointer;transition:color .3s}
+.tog button[aria-pressed=true]{color:#fff}
+.tog .knob{position:absolute;top:5px;bottom:5px;border-radius:999px;background:linear-gradient(135deg,#0E2C62,#11538A);transition:left .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1)}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(260px,auto);gap:18px}
+.bc{position:relative;border-radius:26px;overflow:hidden;background:#050b18;color:#fff;isolation:isolate;transform-style:preserve-3d;transition:transform .2s ease-out;min-height:320px}
+.bc:nth-child(1){grid-column:span 4;grid-row:span 2}.bc:nth-child(2){grid-column:span 2}.bc:nth-child(3){grid-column:span 2}.bc:nth-child(4){grid-column:span 6;min-height:300px}
+.bc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.bc:hover img{transform:scale(1.06)}
+.bc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#03091600 30%,#030916e6 85%)}
+.bc:nth-child(4)::after{background:linear-gradient(90deg,#030916f2 25%,#03091600 70%)}
+.bc .b{position:absolute;left:0;right:0;bottom:0;padding:clamp(20px,2.4vw,32px);display:grid;gap:8px}
+.bc:nth-child(4) .b{right:auto;top:0;max-width:440px;align-content:end}
+.bc .tag{font:700 12px Manrope,sans-serif;color:#BFE9F3;background:#5FD0E61f;border:1px solid #5FD0E655;border-radius:999px;padding:5px 11px;justify-self:start}
+.bc:nth-child(1) h3{font-size:clamp(26px,3vw,38px)}
+.bc p{color:#C9D7EA;font-size:15px;max-width:46ch}
+.bc .t{font:600 14px Manrope,sans-serif;color:#fff;display:flex;gap:8px;align-items:center;margin-top:6px}
+.bc .t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.sw{transition:opacity .25s,transform .25s}.sw.fade{opacity:0;transform:translateY(6px)}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}.bc:nth-child(n){grid-column:span 1;grid-row:auto}.bc:nth-child(1),.bc:nth-child(4){grid-column:span 2}.bc:nth-child(4)::after{background:linear-gradient(180deg,#03091600 30%,#030916e6 85%)}.bc:nth-child(4) .b{max-width:none;right:0;top:auto}}
+@media(max-width:560px){.bento{grid-template-columns:1fr}.bc:nth-child(n){grid-column:span 1}}
+</style>
+<section class="band svc" id="services">
+  <div class="wrap">
+    <div class="head rv">
+      <div><div class="kick">Services</div><h2>Pick design only, or the finished restoration.</h2><p class="lead">Every product is available both ways. Choose per case.</p></div>
+      <div class="tog" role="group" aria-label="Service mode" id="tog"><span class="knob" id="knob"></span><button id="mDesign" aria-pressed="false">Design only</button><button id="mMake" aria-pressed="true">Design + manufacture</button></div>
+    </div>
+    <div class="bento" id="bento"></div>
+  </div>
+</section>
+
+<style>
+.why .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:44px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{border-radius:26px;padding:clamp(22px,3vw,34px);border:1px solid var(--line);background:var(--bg2)}
+.col h3{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.col h3 small{font:600 13px Inter,sans-serif;color:var(--mute)}
+.col ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.col li{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);font-size:15px;transition:opacity .5s,transform .5s}
+.col li s{text-decoration:none;background:linear-gradient(#e0605a,#e0605a) 0 55%/0 1.5px no-repeat;transition:background-size .6s cubic-bezier(.7,0,.2,1)}
+.col.strike li{opacity:.55}.col.strike li s{background-size:100% 1.5px}
+.col.ours{background:linear-gradient(150deg,#0E2C62,#11538A 70%,#1A6BAF);color:#fff;border:0;box-shadow:0 40px 80px -40px #11538A}
+.col.ours h3 small{color:#BFD7EE}.col.ours li{background:#ffffff14}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#e0605a22;color:#e0605a}
+.ours .dot{background:#5FD0E633;color:#5FD0E6}
+.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}
+.wgrid .sp h3{font-size:18px}.wgrid .sp p{color:var(--mute);font-size:15px;margin-top:8px}
+@media(max-width:960px){.wgrid{grid-template-columns:1fr 1fr}.why .top{grid-template-columns:1fr;gap:0}}
+@media(max-width:700px){.cmp{grid-template-columns:1fr}}@media(max-width:520px){.wgrid{grid-template-columns:1fr}}
+</style>
+<section class="band why" id="why">
+  <div class="wrap">
+    <div class="top rv"><div><div class="kick">Why outsource</div><h2>Grow your sales, not your overhead.</h2></div>
+      <p class="lead">The labs growing fastest spend their energy on doctors, not on hiring technicians and financing machines. Keep the customer relationship. Hand us the bench work.</p></div>
+    <div class="cmp" id="cmp">
+      <div class="col rv" id="cmpIn"><h3>Building it in-house <small>What you carry</small></h3>
+        <ul><li><span class="dot">✕</span><s>Recruiting, training and retaining CAD designers</s></li><li><span class="dot">✕</span><s>Mills, printers and sintering furnaces</s></li><li><span class="dot">✕</span><s>Design software licences</s></li><li><span class="dot">✕</span><s>Idle capacity in quiet months</s></li></ul></div>
+      <div class="col ours rv"><h3>With Absolute Arches <small>What you get</small></h3>
+        <ul><li><span class="dot">✓</span>Take on more doctors without hiring</li><li><span class="dot">✓</span>No capital tied up — pay per case</li><li><span class="dot">✓</span>US files designed overnight</li><li><span class="dot">✓</span>Overflow capacity, or your full back office</li></ul></div>
+    </div>
+    <div class="wgrid">
+      <div class="sp rv"><h3>Scale without hiring</h3><p>Take on more doctors without recruiting, training and retaining CAD designers and technicians.</p></div>
+      <div class="sp rv"><h3>No capital tied up</h3><p>Skip the mills, printers, furnaces and software licences. Pay per case, only when you have work.</p></div>
+      <div class="sp rv"><h3>Work while you sleep</h3><p>Our day is your night. US files are designed overnight.</p></div>
+      <div class="sp rv"><h3>Absorb the peaks</h3><p>Use us as overflow capacity in busy months, or as your full back office all year round.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qa{background:var(--bg2)}
+.qa .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:56px;align-items:center}
+.qimg{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/4.4}
+.qimg img{width:100%;height:115%;object-fit:cover;will-change:transform}
+.qimg span{position:absolute;left:18px;bottom:18px;color:#fff;font:600 13px Manrope,sans-serif;background:#071530cc;backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
+.qgrid div{padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.qgrid small{font:600 13px Manrope,sans-serif;color:var(--acc);display:block;margin-bottom:6px}.qgrid p{font-size:15px}
+@media(max-width:860px){.qa .wrap{grid-template-columns:1fr;gap:32px}.qimg{aspect-ratio:16/11}}
+@media(max-width:520px){.qgrid{grid-template-columns:1fr}}
+</style>
+<section class="band qa" id="quality">
+  <div class="wrap">
+    <div class="qimg rv" id="qimg"><img src="Absolute Arches Landing Page/img/precision.webp" alt="Technician finishing a full-arch prosthesis under magnification" loading="lazy"><span>Checked against your design</span></div>
+    <div class="rv">
+      <div class="kick">Quality &amp; compliance</div><h2>Built to the standard your doctors expect from you.</h2>
+      <p class="lead">Your reputation is on every case we make. We document materials, check fit against the design, and give you the paperwork your market requires.</p>
+      <div class="qgrid">
+        <div><small>Quality system</small><p><span class="ph">[ISO 13485 status]</span></p></div>
+        <div><small>United States</small><p><span class="ph">[FDA establishment registration]</span></p></div>
+        <div><small>Materials</small><p><span class="ph">[Zirconia and component brands used]</span></p></div>
+        <div><small>Traceability</small><p>Material lot numbers recorded on every case.</p></div>
+        <div><small>Fit check</small><p>Every case checked against the approved design.</p></div>
+        <div><small>Remakes</small><p><span class="ph">[Your remake / warranty policy]</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;font:700 18px Manrope,sans-serif;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);transition:transform .35s,background .35s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--navy2);color:#fff}
+.faq details p{color:var(--mute);padding:0 0 22px;max-width:62ch}
+@media(max-width:860px){.faq .wrap{grid-template-columns:1fr;gap:20px}}
+</style>
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <div class="rv"><div class="kick">Questions labs ask us</div><h2>Before you send a case.</h2></div>
+    <div id="faqs" class="rv"></div>
+  </div>
+</section>
+
+<style>
+.partner{position:relative;overflow:hidden}
+.partner::before{content:"";position:absolute;width:900px;height:900px;left:-300px;top:-400px;background:radial-gradient(closest-side,#11538A88,transparent);pointer-events:none}
+.partner .wrap{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.box{margin-top:30px;border-radius:24px;overflow:hidden;aspect-ratio:16/10;box-shadow:0 40px 80px -40px #000}.box img{width:100%;height:100%;object-fit:cover}
+.note{margin-top:20px;font-size:14px;color:#9FB3CF;display:flex;gap:10px}
+form{background:#0A1834cc;backdrop-filter:blur(14px);border:1px solid #ffffff1f;border-radius:28px;padding:clamp(22px,3vw,38px);display:grid;grid-template-columns:1fr 1fr;gap:16px;box-shadow:0 50px 100px -50px #000}
+label{display:grid;gap:6px;font:600 14px Manrope,sans-serif;color:#D7E3F2}.full{grid-column:1/-1}
+input,select,textarea{font:16px Inter,sans-serif;color:#fff;background:#050E22;border:1px solid #ffffff26;border-radius:12px;padding:12px 14px;min-height:50px;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--glow);box-shadow:0 0 0 4px #5FD0E626}
+.bad{border-color:#ff7b7b!important}textarea{min-height:110px;resize:vertical}
+fieldset{border:0;padding:0;margin:0}legend{font:600 14px Manrope,sans-serif;color:#D7E3F2;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{display:block;cursor:pointer}.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ffffff33;font:600 14px Manrope,sans-serif;color:#D7E3F2;transition:all .2s}
+.chips input:checked+span{background:linear-gradient(135deg,#1A6BAF,#4A8FBC);border-color:transparent;color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--glow);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;font:500 14px Inter,sans-serif;color:#B6C5DA}.chk input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px;accent-color:#4A8FBC}
+.err{color:#ff9b9b;font-size:14px;min-height:20px;margin-top:8px}
+.done{display:none;grid-column:1/-1;text-align:center;padding:30px 10px}form.sent>*{display:none}form.sent .done{display:block}
+.done .ok{width:68px;height:68px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(135deg,#1A6BAF,#5FD0E6);box-shadow:0 0 40px #5FD0E666}
+.done p{color:#B6C5DA;margin:10px auto 0;max-width:46ch}
+@media(max-width:900px){.partner .wrap{grid-template-columns:1fr}}@media(max-width:560px){form{grid-template-columns:1fr}}
+</style>
+<section class="band partner dark" id="partner">
+  <div class="wrap">
+    <div class="rv">
+      <div class="kick">Become a partner lab</div><h2>Judge us on <span class="grad">a real case.</span></h2>
+      <p class="lead">Tell us about your lab. We'll send partner pricing, sign an NDA, and set you up to send a test case.</p>
+      <div class="box"><img src="Absolute Arches Landing Page/img/brand.webp" alt="Absolute Arches branded case box holding two finished arches" loading="lazy"></div>
+      <p class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FD0E6" stroke-width="2" style="flex:none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Labs only, please. We don't accept work from dental practices directly — that's how we protect our partners.</p>
+    </div>
+    <form id="form" novalidate class="rv">
+      <label>Lab name<input id="f-lab" autocomplete="organization"></label>
+      <label>Your name<input id="f-name" autocomplete="name"></label>
+      <label>Work email<input id="f-email" type="email" autocomplete="email"></label>
+      <label>State<select id="f-state"><option value="">Select your state</option></select></label>
+      <label>Units you'd send per month<select id="f-units"><option>Under 50</option><option>50–150</option><option>150–400</option><option>400+</option><option>Not sure yet</option></select></label>
+      <label>You need<select id="f-need"><option>Design only</option><option selected>Design + manufacture</option><option>Both, case by case</option></select></label>
+      <fieldset class="full"><legend>Products</legend><div class="chips" id="chips"></div></fieldset>
+      <label class="full">Anything else we should know<textarea id="f-msg" placeholder="Scanners you use, materials you prefer, current backlog…"></textarea></label>
+      <label class="chk full"><input type="checkbox" id="f-only">I confirm we are a dental laboratory, not a dental practice.</label>
+      <div class="full"><button class="btn pri mag" type="submit">Request partner pricing</button><div class="err" id="err" role="alert"></div></div>
+      <div class="done" aria-live="polite"><div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg></div><h3 id="doneT">Request ready</h3><p>Online submission isn't connected on this preview yet, so nothing has been sent. Connect the form to your inbox or CRM before launch.</p></div>
+    </form>
+  </div>
+</section>
+
+<style>
+footer{background:#02060F;color:#8DA2C2;padding:64px max(5vw,18px) 28px;font-size:15px;overflow:hidden}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:40px}
+footer img{height:90px;width:auto;margin-bottom:14px}
+footer h4{font:700 15px Manrope,sans-serif;color:#fff;margin:0 0 12px}
+footer a{color:#8DA2C2;text-decoration:none;display:block;padding:5px 0}footer a:hover{color:#fff}
+.huge{font:800 clamp(56px,13vw,200px) Manrope,sans-serif;letter-spacing:-.06em;line-height:.85;margin-top:56px;text-align:center;background:linear-gradient(180deg,#11538A,#02060F 95%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;display:block}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
+</style>
+<footer>
+  <div class="wrap">
+    <div><img src="Absolute Arches Landing Page/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
+    <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
+    <div><h4>Contact</h4><p><span class="ph">[US address]</span><br>Houston, TX</p><p style="margin-top:10px">Production facility — India</p><p style="margin-top:10px"><span class="ph">[email]</span> · <span class="ph">[phone]</span></p></div>
+  </div>
+  <div class="huge" aria-hidden="true">Absolute Arches</div>
+  <div class="wrap bot">© <span id="yr"></span> Absolute Arches. Lab-to-lab only.</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(pointer:fine)').matches;
+
+// headline words
+$('.hero h1 .w>span').style.transitionDelay='.5s';
+const rw=$$('#rot>span');let ri=0;if(!reduce)setInterval(()=>{const a=rw[ri];a.classList.remove('on');a.classList.add('out');ri=(ri+1)%rw.length;const b=rw[ri];b.classList.remove('out');b.style.transition='none';b.style.transform='translateY(110%)';b.offsetWidth;b.style.transition='';b.style.transform='';b.classList.add('on');setTimeout(()=>a.classList.remove('out'),800)},2600);
+const start=()=>{$('#pre').classList.add('gone');document.body.classList.add('ready')};
+addEventListener('load',()=>setTimeout(start,reduce?0:900));setTimeout(start,2600);
+
+// nav
+const nav=$('#nav'),burger=$('#burger');let lastY=0;
+addEventListener('scroll',()=>{const y=scrollY;nav.classList.toggle('solid',y>40);nav.classList.toggle('hide',y>600&&y>lastY&&!nav.classList.contains('open'));lastY=y},{passive:true});
+burger.addEventListener('click',()=>{const o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded',false)}));
+
+
+// marquee
+const items=['Crowns & bridges','Implant crowns','All-on-X','Surgical guides','Custom abutments','Try-ins & prototypes'];
+$('#mq').innerHTML=[...items,...items].map(s=>`<span>${s}</span>`).join('');
+
+// ===== night-shift dial =====
+const zones=[['Eastern','America/New_York'],['Central','America/Chicago'],['Mountain','America/Denver'],['Pacific','America/Los_Angeles']];
+let zone='America/Chicago';
+const off=tz=>{const d=new Date();const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);return Math.round((asUTC-d.getTime())/60000)};
+const fmt=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${(h%12)||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+$('#zones').innerHTML=zones.map(z=>`<button data-z="${z[1]}" aria-pressed="${z[1]===zone}">${z[0]}</button>`).join('');
+$$('#zones button').forEach(b=>b.addEventListener('click',()=>{zone=b.dataset.z;$$('#zones button').forEach(x=>x.setAttribute('aria-pressed',x===b));dial()}));
+const R=200,arc=(a0,a1,r)=>{const A=m=>m/1440*Math.PI*2-Math.PI/2;let e=a1<a0?a1+1440:a1;const s=A(a0),f=A(e),lg=(e-a0)>720?1:0;
+  return `M${r*Math.cos(s)} ${r*Math.sin(s)} A${r} ${r} 0 ${lg} 1 ${r*Math.cos(f)} ${r*Math.sin(f)}`};
+const inR=(m,a,b)=>b>a?(m>=a&&m<b):(m>=a||m<b);
+const dial=()=>{
+  const up=+$('#rng').value,o=off(zone)-330;const s0=((570+o)%1440+1440)%1440,s1=((1110+o)%1440+1440)%1440;const l0=480,l1=1020;
+  const A=m=>m/1440*Math.PI*2-Math.PI/2;
+  let ticks='';for(let h=0;h<24;h++){const a=A(h*60),r1=h%6?228:222;ticks+=`<line x1="${r1*Math.cos(a)}" y1="${r1*Math.sin(a)}" x2="${236*Math.cos(a)}" y2="${236*Math.sin(a)}" stroke="#ffffff${h%6?'33':'88'}" stroke-width="${h%6?1:2}"/>`;
+    if(h%6===0)ticks+=`<text x="${252*Math.cos(a)}" y="${252*Math.sin(a)+4}" fill="#8DA2C2" font-size="12" font-family="Manrope,sans-serif" font-weight="600" text-anchor="middle">${['12 AM','6 AM','12 PM','6 PM'][h/6]}</text>`}
+  const ua=A(up);
+  $('#dsvg').innerHTML=`<defs><filter id="gl"><feGaussianBlur stdDeviation="6"/></filter><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#4A8FBC"/><stop offset="1" stop-color="#5FD0E6"/></linearGradient></defs>
+  <circle r="${R}" fill="none" stroke="#ffffff12" stroke-width="26"/>${ticks}
+  <path d="${arc(l0,l1,R)}" fill="none" stroke="#4A8FBC" stroke-width="26" stroke-linecap="round" opacity=".85"/>
+  <path d="${arc(s0,s1,R-40)}" fill="none" stroke="#5FD0E6" stroke-width="16" stroke-linecap="round" filter="url(#gl)" opacity=".7"/>
+  <path d="${arc(s0,s1,R-40)}" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linecap="round"/>
+  <circle r="${R-62}" fill="#ffffff05"/>
+  <line x1="0" y1="0" x2="${(R+10)*Math.cos(ua)}" y2="${(R+10)*Math.sin(ua)}" stroke="#fff" stroke-width="2" opacity=".5"/>
+  <circle cx="${R*Math.cos(ua)}" cy="${R*Math.sin(ua)}" r="17" fill="#fff" stroke="#5FD0E6" stroke-width="4" style="cursor:grab"/>`;
+  $('#upT').textContent=fmt(up);$('#cT').textContent=fmt(up);
+  let T,Pp;const wait=((s0-up)%1440+1440)%1440;
+  if(inR(up,s0,s1)){T='Our team is on it right now.';Pp=`Our design shift runs until ${fmt(s1)} your time — before your lab opens at ${fmt(l0)}.`;$('#cE').textContent='Shift live'}
+  else{T=`Picked up at ${fmt(s0)} tonight.`;Pp=`Designed while your lab is closed and back in your queue before you open at ${fmt(l0)}. Approve, adjust or send to your doctor first thing.`;$('#cE').textContent=`Shift starts in ${Math.floor(wait/60)}h ${wait%60}m`}
+  $('#oT').textContent=T;$('#oP').textContent=Pp;
+};
+$('#rng').addEventListener('input',dial);dial();
+const dsvg=$('#dsvg');let dd=false;
+const setFrom=e=>{const r=dsvg.getBoundingClientRect();const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=Math.PI*2;
+  $('#rng').value=Math.round(a/(Math.PI*2)*1440/15)*15%1440;dial()};
+dsvg.addEventListener('pointerdown',e=>{dd=true;dsvg.setPointerCapture(e.pointerId);setFrom(e)});
+dsvg.addEventListener('pointermove',e=>{if(dd)setFrom(e)});dsvg.addEventListener('pointerup',()=>dd=false);
+
+// ===== services bento =====
+const svc=[
+ {tag:'Full arch',t:'All-on-X',img:'allonx',m:'Final monolithic zirconia full-arch prostheses, plus try-ins and prototypes.',d:'Full-arch prosthesis, try-in and prototype designs, delivered as files for your mill or printer.'},
+ {tag:'Implant',t:'Implant crowns',img:'crowns',m:'Finished screw-retained crowns bonded to Ti-bases, plus custom abutments.',d:'Screw-retained crown and custom abutment designs, ready for in-house production.'},
+ {tag:'Guided surgery',t:'Surgical guides',img:'guide',m:'Printed, sleeved surgical guides, made to the approved plan.',d:'Guide designs built to the approved plan, ready for you to print and sleeve.'},
+ {tag:'Crown & bridge',t:'Crowns & bridges',img:'cad',m:'Finished monolithic and layered zirconia crowns and bridges, shaded to your Rx.',d:'Anatomic crown and bridge designs from your scans, returned as files ready for your own mill.'}];
+let mode='m';
+$('#bento').innerHTML=svc.map((s,i)=>`<article class="bc rv"><img src="Absolute Arches Landing Page/img/${s.img}.webp" alt="${s.t}" loading="lazy"><div class="b"><span class="tag">${s.tag}</span><h3>${s.t}</h3><p class="sw" data-i="${i}"></p><div class="t sw"></div></div></article>`).join('');
+const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=mode==='m'?svc[i].m:svc[i].d;c.querySelector('.t').innerHTML=mode==='m'?'Delivered in <span class="ph">[X]</span> business days':'Design file, overnight'})};fill();
+const knob=()=>{const b=$(mode==='m'?'#mMake':'#mDesign');$('#knob').style.left=b.offsetLeft+'px';$('#knob').style.width=b.offsetWidth+'px'};
+const setMode=m=>{if(m===mode)return;mode=m;$('#mDesign').setAttribute('aria-pressed',m==='d');$('#mMake').setAttribute('aria-pressed',m==='m');knob();
+  $$('.sw').forEach(e=>e.classList.add('fade'));setTimeout(()=>{fill();$$('.sw').forEach(e=>e.classList.remove('fade'))},260)};
+$('#mDesign').addEventListener('click',()=>setMode('d'));$('#mMake').addEventListener('click',()=>setMode('m'));
+const kro=new ResizeObserver(knob);kro.observe($('#tog'));
+if(fine&&!reduce)$$('.bc').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(1000px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
+
+// spotlight
+$$('.sp').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
+
+// magnetic buttons
+if(fine&&!reduce)$$('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
+
+// quality parallax
+const qimg=$('#qimg img');if(!reduce)addEventListener('scroll',()=>{const r=$('#qimg').getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){qimg.style.transform=`translateY(${(r.top/innerHeight-.5)*-50-30}px)`}},{passive:true});
+
+// faq
+const faqs=[
+ ['Will you ever contact my dentists?','No. We work only with labs. We never sell to, or contact, your dentists, and we don\'t accept work from dental practices directly.'],
+ ['Whose name goes on the case?','Yours. We are white-label by default: your name on the case, your box, your invoice.'],
+ ['Which scanners do you accept files from?','Any intraoral or desktop scanner that exports open STL files. Upload through our portal or a shared folder.'],
+ ['Can I approve designs before anything is made?','Yes. You get a design preview to check, adjust or share with your doctor before anything is milled or printed.'],
+ ['Do I have to send every case to you?','No. Choose design only or design plus manufacturing per case, with no lock-in. Use us for overflow or as your full back office.'],
+ ['How is our data protected?','We sign an NDA before your first file. Your doctor and patient data stays yours.']];
+$('#faqs').innerHTML=faqs.map((f,i)=>`<details${i===0?' open':''}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+
+// form
+const states=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','Outside the US'];
+$('#f-state').insertAdjacentHTML('beforeend',states.map(s=>`<option>${s}</option>`).join(''));
+$('#chips').innerHTML=['Crowns & bridges','Implant crowns','All-on-X','Surgical guides'].map((p,i)=>`<label><input type="checkbox" id="p${i}" value="${p}"><span>${p}</span></label>`).join('');
+const KEY='aa-partner-draft',fields=['f-lab','f-name','f-email','f-state','f-units','f-need','f-msg'];
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');fields.forEach(f=>{if(d[f])$('#'+f).value=d[f]})}catch(e){}
+const form=$('#form');
+form.addEventListener('input',e=>{e.target.classList.remove('bad');try{const d={};fields.forEach(f=>d[f]=$('#'+f).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}});
+form.addEventListener('submit',e=>{e.preventDefault();let bad=0;
+ ['f-lab','f-name','f-state'].forEach(f=>{if(!$('#'+f).value.trim()){$('#'+f).classList.add('bad');bad++}});
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f-email').value)){$('#f-email').classList.add('bad');bad++}
+ if(bad){$('#err').textContent='Please complete the highlighted fields.';return}
+ if(!$('#f-only').checked){$('#err').textContent='Please confirm you are a dental laboratory — we work with labs only.';return}
+ $('#err').textContent='';$('#doneT').textContent='Thanks, '+$('#f-name').value.trim().split(' ')[0]+' — request ready';form.classList.add('sent')});
+
+// reveals
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+$$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
+const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmp'));
+const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['shift','services','how','why','quality'].forEach(id=>nio.observe(document.getElementById(id)));
+$('#yr').textContent=new Date().getFullYear();
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script>
+// ===== Anime scroll story from file 1 (scoped to .aa-story) =====
+(() => {
+ const root=document.querySelector('.aa-story');
+ const story=root.querySelector('.story'), scenes=[...root.querySelectorAll('.scene')], dots=[...root.querySelectorAll('.step-dot')];
+ const fill=root.querySelector('.progress-fill'), counter=root.querySelector('.counter'), reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration=6000;
+ const timeline=anime.timeline({autoplay:false,easing:'linear'});
+ scenes.forEach((scene,i)=>{
+  const start=i*1000, img=scene.querySelector('img'), content=scene.querySelector('.scene-content'), rule=scene.querySelector('.scene-rule'), scan=scene.querySelector('.scanline');
+  timeline.add({targets:scene,opacity:[0,1],scale:[1.075,1],duration:180,easing:'linear'},start);
+  timeline.add({targets:img,scale:[1.12,1.025],translateX:[i%2===0?'-1.4%':'1.4%', '0%'],duration:1000,easing:'linear'},start);
+  timeline.add({targets:content,opacity:[0,1],translateY:['28px','0px'],duration:240,easing:'easeOutCubic'},start+110);
+  timeline.add({targets:rule,scaleX:[0,1],duration:360,easing:'easeOutExpo'},start+310);
+  timeline.add({targets:scan,opacity:[0,.8,0],translateY:['0%','100vh'],duration:620,easing:'linear'},start+130);
+  if(i<scenes.length-1){
+   timeline.add({targets:content,opacity:[1,0],translateY:['0px','-18px'],duration:170,easing:'linear'},start+790);
+   timeline.add({targets:scene,opacity:[1,0],scale:[1,1.055],duration:210,easing:'linear'},start+790);
+  }
+ });
+ let lastStep=-1, ticking=false;
+ function update(){
+  const rect=story.getBoundingClientRect(), total=story.offsetHeight-innerHeight;
+  const p=Math.max(0,Math.min(1,-rect.top/total));
+  if(!reduced) timeline.seek(p*duration);
+  const step=Math.min(5,Math.floor(p*6));
+  fill.style.width=(p*100)+'%';
+  if(step!==lastStep){dots.forEach((d,i)=>d.classList.toggle('active',i===step));counter.innerHTML=String(step+1).padStart(2,'0')+' <span style="color:#7f898d">/ 06</span>';lastStep=step;}
+  ticking=false;
+ }
+ function onScroll(){if(!ticking){requestAnimationFrame(update);ticking=true;}}
+ window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);update();
+})();
+</script>
+<script>
+// ===== Three.js STL viewer — two separate models, switchable in the hero =====
+(() => {
+ const container = document.getElementById('hero3d');
+ const fallback  = document.getElementById('heroFallback');
+ const ptsEl     = document.getElementById('hudPts');
+ const nameEl    = document.getElementById('hudName');
+ const btns      = [...document.querySelectorAll('.model-toggle button')];
+ const reduced   = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+ if (!window.THREE || !THREE.STLLoader || !THREE.OrbitControls) {
+   fallback.style.display = 'block';
+   if (ptsEl) ptsEl.textContent = '3D viewer unavailable';
+   return;
+ }
+
+ let renderer;
+ try { renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'high-performance'}); }
+ catch(e) { fallback.style.display='block'; if(ptsEl) ptsEl.textContent='WebGL unavailable'; return; }
+
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+ renderer.setClearColor(0x000000, 0);
+ renderer.outputEncoding = THREE.sRGBEncoding;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure = 1.15;
+ container.appendChild(renderer.domElement);
+
+ const scene = new THREE.Scene();
+ const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+ camera.position.set(0, 0.35, 6.4);
+
+ scene.add(new THREE.AmbientLight(0xcfe0f0, 0.62));
+ const key = new THREE.DirectionalLight(0xfff4e8, 2.0); key.position.set(4,6,5); scene.add(key);
+ const fill = new THREE.DirectionalLight(0xbcd8f2, 0.9); fill.position.set(-3,1,4); scene.add(fill);
+ const rim = new THREE.DirectionalLight(0x8fd8f5, 1.5); rim.position.set(-5,2,-4); scene.add(rim);
+ const under = new THREE.PointLight(0x3f7fb0, 0.8); under.position.set(0,-4,3); scene.add(under);
+
+ // Procedural studio environment gives realistic reflections on the ceramic surface
+ function makeEnv(){
+   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+   const x = c.getContext('2d');
+   const g = x.createLinearGradient(0,0,0,256);
+   g.addColorStop(0,'#bcd6ef'); g.addColorStop(0.42,'#355780'); g.addColorStop(0.5,'#0d1a30');
+   g.addColorStop(0.58,'#1a3354'); g.addColorStop(1,'#040912');
+   x.fillStyle = g; x.fillRect(0,0,512,256);
+   const s = x.createRadialGradient(140,55,0,140,55,120);
+   s.addColorStop(0,'rgba(255,255,255,0.95)'); s.addColorStop(1,'rgba(255,255,255,0)');
+   x.fillStyle = s; x.fillRect(0,0,512,256);
+   const t = new THREE.CanvasTexture(c);
+   t.mapping = THREE.EquirectangularReflectionMapping;
+   return t;
+ }
+ const pmrem = new THREE.PMREMGenerator(renderer);
+ const envRT = pmrem.fromEquirectangular(makeEnv());
+ scene.environment = envRT.texture;
+
+ const controls = new THREE.OrbitControls(camera, renderer.domElement);
+ controls.enableDamping = true;
+ controls.dampingFactor = 0.055;
+ controls.enablePan = false;
+ controls.rotateSpeed = 0.85;
+ controls.zoomSpeed = 0.8;
+ controls.minDistance = 3.2;
+ controls.maxDistance = 10;
+ controls.minPolarAngle = 0;
+ controls.maxPolarAngle = Math.PI;
+ controls.autoRotate = !reduced;
+ controls.autoRotateSpeed = 0.7;
+ controls.target.set(0,0,0);
+ // As soon as the user grabs it, stop the automatic spin so it stays where they put it
+ const stopAuto = () => { controls.autoRotate = false; };
+ renderer.domElement.addEventListener('pointerdown', stopAuto);
+ renderer.domElement.addEventListener('wheel', stopAuto, {passive:true});
+ renderer.domElement.addEventListener('touchstart', stopAuto, {passive:true});
+
+ // Lifelike enamel / zirconia: warm at the gum line, cooler and brighter toward the biting edge,
+ // with gentle translucency and a glossy clearcoat. Vertex colours add natural, non-uniform shading.
+ const material = new THREE.MeshPhysicalMaterial({
+   color:0xffffff, vertexColors:true, metalness:0.0, roughness:0.22,
+   clearcoat:1.0, clearcoatRoughness:0.08,
+   transmission:0.06, thickness:0.45, ior:1.45,
+   attenuationColor:new THREE.Color(0xffd9b8), attenuationDistance:1.4,
+   emissive:0x081826, emissiveIntensity:0.10,
+   envMapIntensity:1.25, side:THREE.DoubleSide
+ });
+
+ // Sweeping scan plane
+ const scanMat = new THREE.MeshBasicMaterial({color:0x5fd0e6, transparent:true, opacity:0.07, side:THREE.DoubleSide, depthWrite:false});
+ const scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(8,8), scanMat);
+ scanPlane.rotation.x = -Math.PI/2; scene.add(scanPlane);
+ const lineMat = new THREE.MeshBasicMaterial({color:0xbff4ff, transparent:true, opacity:0.38, side:THREE.DoubleSide, depthWrite:false});
+ const scanLine = new THREE.Mesh(new THREE.PlaneGeometry(8,0.016), lineMat);
+ scanLine.rotation.x = -Math.PI/2; scene.add(scanLine);
+
+ // Ambient particles for depth
+ const NP = 500, pos = new Float32Array(NP*3);
+ for(let i=0;i<NP;i++){
+   const r = 2.5 + Math.random()*1.7, th = Math.random()*Math.PI*2, ph = Math.acos(2*Math.random()-1);
+   pos[i*3]   = r*Math.sin(ph)*Math.cos(th);
+   pos[i*3+1] = r*Math.cos(ph)*0.7;
+   pos[i*3+2] = r*Math.sin(ph)*Math.sin(th);
+ }
+ const pGeo = new THREE.BufferGeometry();
+ pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+ const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({color:0x5fd0e6, size:0.018, transparent:true, opacity:0.28, depthWrite:false}));
+ scene.add(particles);
+
+ const loader = new THREE.STLLoader();
+ const defs = [
+   {name:'FP1 Design', url:'stlfiles/FP1%20design.stl'},
+   {name:'Teeth',      url:'stlfiles/Teeth.stl'}
+ ];
+ const meshes = [null,null], loading = [false,false];
+ let active = -1;
+
+ function load(i){
+   if(meshes[i] || loading[i]) return;
+   loading[i] = true;
+   if(ptsEl) ptsEl.textContent = 'Loading ' + defs[i].name + '…';
+   loader.load(defs[i].url, geo => {
+     geo.computeBoundingBox();
+     const box = geo.boundingBox, size = new THREE.Vector3(), center = new THREE.Vector3();
+     box.getSize(size); box.getCenter(center);
+     geo.translate(-center.x, -center.y, -center.z);
+     const s = 2.5 / Math.max(size.x, size.y, size.z);
+     geo.scale(s,s,s);
+     geo.computeBoundingBox();
+     const bb = geo.boundingBox, minY = bb.min.y, rangeY = (bb.max.y - bb.min.y) || 1;
+     const vp = geo.attributes.position, cols = new Float32Array(vp.count * 3);
+     for (let v = 0; v < vp.count; v++) {
+       const t = (vp.getY(v) - minY) / rangeY;
+       const grain = (((v * 0.61803398875) % 1) - 0.5) * 0.018;
+       cols[v*3]   = Math.min(1, 0.92 + 0.05*t + grain);
+       cols[v*3+1] = Math.min(1, 0.87 + 0.10*t + grain);
+       cols[v*3+2] = Math.min(1, 0.78 + 0.20*t + grain);
+     }
+     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+     geo.computeVertexNormals();
+     const mesh = new THREE.Mesh(geo, material);
+     mesh.visible = false;
+     scene.add(mesh);
+     meshes[i] = mesh;
+     loading[i] = false;
+     if(ptsEl) ptsEl.textContent = (geo.attributes.position.count/3).toLocaleString('en-US') + ' triangles';
+     if(active < 0) show(0);
+   }, undefined, err => {
+     loading[i] = false;
+     if(ptsEl) ptsEl.textContent = 'Could not load STL';
+     fallback.style.display = 'block';
+     console.error(err);
+   });
+ }
+
+ function show(i){
+   if(!meshes[i]) { load(i); return; }
+   active = i;
+   meshes.forEach((m,j)=>{ if(m) m.visible = (j===i); });
+   if(nameEl) nameEl.textContent = defs[i].name;
+   btns.forEach((b,j)=>b.classList.toggle('active', j===i));
+ }
+
+ btns.forEach((b,i)=>b.addEventListener('click', ()=>show(i)));
+
+ function resize(){
+   const w = container.clientWidth, h = container.clientHeight;
+   if(!w || !h) return;
+   renderer.setSize(w,h,false);
+   camera.aspect = w/h;
+   camera.updateProjectionMatrix();
+ }
+ new ResizeObserver(resize).observe(container);
+ resize();
+ load(0);
+
+ function tick(t){
+   requestAnimationFrame(tick);
+   controls.update();
+   if(!reduced){
+     const sweep = (t*0.00035)%1;
+     const y = -1.7 + sweep*3.4;
+     scanPlane.position.y = y; scanLine.position.y = y;
+     particles.rotation.y += 0.0004;
+   }
+   renderer.render(scene,camera);
+ }
+ requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absolute Arches — STL dot arch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#0a0a0a;overflow:hidden;font-family:Inter,sans-serif}
+  .hero{position:relative;height:100vh}
+  #hero3d{position:absolute;top:0;right:0;width:60%;height:74%;z-index:1;background:#0a0a0a}
+  #hero3d canvas{display:block;width:100%;height:100%;}
+  #heroFallback{display:none;position:absolute;top:0;right:0;width:60%;height:74%;object-fit:contain;opacity:.9;z-index:1}
+  .hud{position:absolute;top:20px;left:20px;color:#e0e0e0;font-size:14px;z-index:5}
+  .model-toggle{position:absolute;top:100px;right:20px;display:flex;gap:8px;z-index:10}
+  .model-toggle button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #5fd0e655;background:#07153099;backdrop-filter:blur(8px);color:#BFE9F3;font:600 12px Manrope,sans-serif;cursor:pointer;transition:all .2s}
+  .model-button.active{background:linear-gradient(135deg,#1A6BAF,#5FD0E6);border-color:transparent;color:#fff;box-shadow:0 4px 12px -4px #5fd0e6}
+  .view-toggle{position:absolute;top:140px;right:20px;display:flex;gap:6px;z-index:10}
+  .view-toggle button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #ffffff33;background:transparent;color:#8da2c2;font:600 11px Manrope,sans-serif;cursor:pointer;transition:all .2s}
+  .view-toggle button.active{background:#0e2c62bb;color:#fff}
+  @media(max-width:600px){#hero3d{width:100%;height:48%;top:4%}.hud{top:10px:left:10px}.model-toggle{top:70px:right:10px}.view-toggle{top:100px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div id="hero3d"></div>
+  <div id="heroFallback"><img src="absolute-arches-anime-scroll/assets/05-final-restoration.webp" alt="Fallback"></div>
+  <div class="hud" id="hudStatus">loading STL…</div>
+  <div class="model-toggle" role="group">
+    <button class="active" id="toothBtn0" type="button">Teeth</button>
+    <button id="toothBtn1" type="button">FP1 Design</button>
+  </div>
+  <div class="view-toggle" role="group">
+    <button class="active" id="viewSolid" type="button">Solid</button>
+    <button id="viewWire" type="button">Mesh</button>
+    <button id="viewXray" type="button">X-ray</button>
+    <button id="viewReset" type="button">Reset</button>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script>
+// ===== Three.js STL viewer — dot-cloud tracing tooth shape =====
+(() => {
+  const container = document.getElementById('hero3d');
+  const fallback = document.getElementById('heroFallback');
+  const hud = document.getElementById('hudStatus');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!window.THREE || !THREE.STLLoader) { fallback.style.display='block'; hud.textContent='Three.js / STLLoader not found'; return; }
+
+  const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.setClearColor(0x000000,0);
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 50);
+  camera.position.set(0,0.5,6);
+  scene.add(new THREE.AmbientLight(0xffffff,0.8));
+  const dl = new THREE.DirectionalLight(0xffffff,1.6); dl.position.set(5,5,5); scene.add(dl);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.06;
+  controls.enablePan = false; controls.minDistance = 4; controls.maxDistance = 10;
+  controls.autoRotate = !reduced; controls.autoRotateSpeed = 0.3;
+  controls.target.set(0,0,0);
+
+  const loader = new THREE.STLLoader();
+  const mesh = new THREE.Points(
+    new THREE.BufferGeometry(),
+    new THREE.PointsMaterial({size:0.14, transparent:true, opacity:1, vertexColors:true, sizeAttenuation:true})
+  );
+  scene.add(mesh);
+
+  const defs = [{name:'Teeth', url:'stlfiles/Teeth.stl'}];
+  let loaded = false;
+
+  function load(i){
+    if(loaded) return;
+    loader.load(defs[i].url, geo => {
+      loaded=true; const pos = geo.attributes.position.array;
+      mesh.geometry.setAttribute('position', new THREE.BufferAttribute(pos,3));
+      const cols = new Float32Array(pos.length);
+      for(let v=0;v<pos.length/3;v++){
+        const y = pos[v*3+1];
+        const h = 0.5*(1 - y/2); // cyan at top (y=-1), warm at bottom (y=1)
+        const c = new THREE.Color().setHSL(h, 0.7, 0.5);
+        cols[v*3]=c.r; cols[v*3+1]=c.g; cols[v*3+2]=c.b;
+      }
+      mesh.geometry.setAttribute('color', new THREE.BufferAttribute(cols,3));
+      mesh.geometry.computeBoundingBox(); mesh.geometry.computeVertexNormals();
+      mesh.geometry.needsUpdate = true; mesh.geometry.colorsNeedUpdate = true;
+      hud.textContent = 'LIVE · ' + (pos.length/3).toFixed(0) + ' vertices';
+      console.log('STL loaded:', pos.length/3, 'vertices');
+    }, undefined, err=>{ console.error('STL error:', err); hud.textContent='STL load error'; fallback.style.display='block'; });
+  }
+  load(0);
+
+  function resize(){ const w=container.clientWidth, h=container.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', resize); resize();
+
+  controls.addEventListener('afterTick',()=>renderer.render(scene,camera));
+
+  // view modes
+  const mat = mesh.material;
+  document.getElementById('viewSolid').onclick = ()=>{ mat.wireframe=false; mat.transparent=false; mat.opacity=1; mat.depthWrite=true; ['Solid','Wire','Xray'].forEach((s,b)=>document.getElementById('view'+s).classList.toggle('active',s==='Solid')); };
+  document.getElementById('viewWire').onclick = ()=>{ mat.wireframe=true; mat.transparent=false; mat.opacity=1; mat.depthWrite=true; ['Solid','Wire','Xray'].forEach((s,b)=>document.getElementById('view'+s).classList.toggle('active',s==='Wire')); };
+  document.getElementById('viewXray').onclick = ()=>{ mat.wireframe=false; mat.transparent=true; mat.opacity=0.42; mat.depthWrite=false; ['Solid','Wire','Xray'].forEach((s,b)=>document.getElementById('view'+s).classList.toggle('active',s==='Xray')); };
+  document.getElementById('viewReset').onclick = ()=>{ camera.position.set(0,0.5,6); controls.target.set(0,0,0); controls.update(); document.getElementById('viewSolid').classList.add('active'); };
+</script>
+</body>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<meta name="description" content="Absolute Arches — a precision digital dental design and manufacturing partner for dental laboratories.">
+<title>Absolute Arches — Precision, in Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080d13;--ivory:#e8f0f8;--muted:#90b0c0;--cyan:#005090;--bronze:#106090;--line:rgba(232,240,248,.18)}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:auto}body{margin:0;padding-top:120px;background:var(--bg);color:var(--ivory);font-family:"DM Sans",sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}.topbar{position:fixed;z-index:30;inset:0 0 auto;height:120px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,.12);background:#ffffff;backdrop-filter:none}
+.brand{display:flex;align-items:center;gap:12px;letter-spacing:.22em;font:500 11px "IBM Plex Mono",monospace;color:var(--cyan)}.brand-mark{width:110px;height:120px;border-radius:50%;object-fit:cover;display:block}
+.nav{display:flex;gap:30px;color:#000000;font-size:14px;letter-spacing:.12em;text-transform:uppercase}.nav a{transition:color .25s}.nav a:hover{color:var(--cyan)}
+.top-cta{border:1px solid #000000;padding:14px 20px;color:#000000;font:12px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.intro{min-height:100svh;position:relative;display:flex;align-items:flex-end;padding:0 8vw 11vh;overflow:hidden;background:radial-gradient(ellipse at 70% 35%,rgba(26,91,113,.27),transparent 40%),linear-gradient(120deg,#080d13 25%,#101a23 65%,#080d13)}
+.intro:before{content:"";position:absolute;width:65vw;height:65vw;border:1px solid rgba(103,216,238,.15);border-radius:50%;right:-18vw;top:-28vw;box-shadow:0 0 90px rgba(38,164,196,.08),inset 0 0 100px rgba(38,164,196,.05)}
+.intro:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(103,216,238,.07) 50%,transparent 62%);transform:translateX(-100%);animation:lightSweep 8s ease-in-out infinite}
+@keyframes lightSweep{0%,35%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+.intro-content{position:relative;z-index:2;max-width:900px}.eyebrow{font:13px "IBM Plex Mono",monospace;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin-bottom:24px}
+h1{font:400 clamp(64px,10vw,148px)/.83 "Cormorant Garamond",serif;letter-spacing:-.045em;margin:0 0 30px;max-width:950px}h1 em{color:var(--bronze);font-weight:400}
+.intro-copy{max-width:510px;color:#c0c7c8;font-size:15px;line-height:1.8}.intro-bottom{display:flex;align-items:center;gap:18px;margin-top:38px;font:10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.scroll-cue{display:flex;align-items:center;gap:12px}.scroll-cue i{display:block;width:52px;height:1px;background:var(--cyan);transform-origin:left;animation:cue 1.8s ease-in-out infinite}@keyframes cue{0%,100%{transform:scaleX(.3);opacity:.4}50%{transform:scaleX(1);opacity:1}}
+.story{height:600vh;position:relative}.story-pin{position:sticky;top:0;height:100svh;min-height:620px;overflow:hidden;background:#080d13;isolation:isolate}
+.scene{position:absolute;inset:0;opacity:0;transform:scale(1.08);will-change:transform,opacity;overflow:hidden}.scene:first-child{opacity:1;transform:scale(1)}
+.scene img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:saturate(.84) contrast(1.08);transform:scale(1.04);will-change:transform}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,9,14,.88) 0%,rgba(4,9,14,.57) 35%,rgba(4,9,14,.08) 75%),linear-gradient(0deg,rgba(4,9,14,.58),transparent 38%,rgba(4,9,14,.2));pointer-events:none}
+.scene-shade{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 70% 45%,transparent 20%,rgba(3,7,11,.35) 100%);pointer-events:none}
+.scene-content{position:absolute;z-index:3;left:9vw;top:50%;transform:translateY(-42%);max-width:520px;opacity:0;will-change:transform,opacity}
+.scene-number{font:500 15px "Cormorant Garamond",serif;color:var(--bronze);letter-spacing:.1em;margin-bottom:8px}
+.scene-title{font:500 clamp(38px,5.2vw,76px)/.93 "Cormorant Garamond",serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+.scene-kicker{font:10px "IBM Plex Mono",monospace;letter-spacing:.38em;color:var(--bronze);text-transform:uppercase;margin-bottom:24px}
+.scene-desc{font-size:15px;line-height:1.75;color:#d0d6d6;max-width:360px;margin:0}
+.scene-rule{height:1px;width:72px;background:var(--cyan);margin:26px 0 0;transform-origin:left}
+.tech-tag{position:absolute;z-index:4;right:6vw;bottom:11vh;color:rgba(237,234,226,.72);font:9px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;writing-mode:vertical-rl}
+.scanline{position:absolute;z-index:2;left:0;right:0;height:1px;top:0;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 18px 2px rgba(103,216,238,.5);opacity:0;pointer-events:none}
+.orbit{position:absolute;z-index:2;width:55vw;height:55vw;right:-12vw;top:10%;border:1px solid rgba(103,216,238,.17);border-radius:50%;opacity:.4;transform:rotate(-22deg) scaleY(.38);pointer-events:none}
+.orbit:before,.orbit:after{content:"";position:absolute;inset:8%;border:1px solid rgba(198,168,138,.2);border-radius:50%}.orbit:after{inset:20%;border-color:rgba(103,216,238,.13)}
+.hud{position:absolute;z-index:10;left:5vw;right:5vw;bottom:34px;display:flex;align-items:center;gap:22px}
+.hud-label{font:9px "IBM Plex Mono",monospace;letter-spacing:.2em;color:rgba(237,234,226,.65);white-space:nowrap}
+.progress{height:1px;background:rgba(255,255,255,.2);flex:1;position:relative}.progress-fill{height:2px;width:0;background:var(--cyan);box-shadow:0 0 10px rgba(103,216,238,.65);transform-origin:left}
+.counter{font:11px "IBM Plex Mono",monospace;color:var(--bronze);white-space:nowrap}.side-steps{position:absolute;z-index:10;right:5vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:13px}
+.step-dot{width:5px;height:5px;border-radius:50%;background:rgba(237,234,226,.3);transition:all .35s}.step-dot.active{background:var(--cyan);box-shadow:0 0 12px var(--cyan);transform:scale(1.8)}
+.story-end{min-height:75vh;padding:15vh 9vw;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 70% 30%,rgba(22,82,100,.2),transparent 48%),#080d13}
+.story-end h2{font:400 clamp(50px,8vw,110px)/.9 "Cormorant Garamond",serif;max-width:900px;margin:20px 0}.story-end p{color:var(--muted);max-width:480px;line-height:1.8}
+.footer{padding:28px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#879093;font:9px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:700px){body{padding-top:100px}.topbar{height:100px;padding:0 5vw}.nav{display:none}.top-cta{padding:10px 12px}.intro{padding:0 7vw 12vh}.intro-copy{font-size:14px}.story{height:600vh}.story-pin{min-height:560px}.scene img{object-position:58% center}.scene:after{background:linear-gradient(90deg,rgba(4,9,14,.82),rgba(4,9,14,.28)),linear-gradient(0deg,rgba(4,9,14,.55),transparent 45%)}.scene-content{left:7vw;right:12vw;top:auto;bottom:18%;transform:none}.scene-title{font-size:clamp(36px,10vw,58px)}.scene-desc{font-size:13px}.tech-tag{right:4vw;bottom:17vh;font-size:8px}.hud{left:7vw;right:7vw;bottom:24px;gap:12px}.hud-label{font-size:8px}.side-steps{right:7vw;top:40%;gap:12px}.orbit{width:90vw;height:90vw;right:-45vw;top:15%}.story-end{padding:14vh 7vw}.footer{gap:15px;flex-wrap:wrap;font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><img class="brand-mark" src="assets/logo/logo.jpeg" alt="Logo"></a>
+  <nav class="nav"><a href="#journey">Our process</a><a href="#journey">Capabilities</a><a href="#contact">Partnership</a></nav>
+  <a class="top-cta" href="mailto:hello@absolutearches.com">Partner with us ↗</a>
+</header>
+<main id="top">
+<section class="intro">
+  <div class="intro-content">
+    <div class="eyebrow">Digital dental design · Precision manufacturing</div>
+    <h1>Precision<br><em>in motion.</em></h1>
+    <p class="intro-copy">From the first scan received from your laboratory to the finished restoration at your door — discover the process behind every Absolute Arches case.</p>
+    <div class="intro-bottom"><span class="scroll-cue"><i></i> Scroll to explore</span><span>01 — 06 / The journey</span></div>
+  </div>
+</section>
+<section class="story" id="journey" aria-label="The Absolute Arches six-stage process">
+ <div class="story-pin">
+  <div class="orbit"></div>
+  <div class="scene" data-step="0"><img src="images-arches-lab/01-labscans.jpg" alt="Dental laboratory scan and digital capture"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">01</div><h2 class="scene-title">Lab scans</h2><div class="scene-kicker">Capture</div><p class="scene-desc">Your laboratory sends the case. We receive the digital scan and prepare the foundation for a precise restoration.</p><div class="scene-rule"></div></div><div class="tech-tag">01 / CASE INTAKE</div></div>
+  <div class="scene" data-step="1"><img src="images-arches-lab/02- digital scans.jpg" alt="Digital dental CAD design of a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">02</div><h2 class="scene-title">Digital design</h2><div class="scene-kicker">Plan</div><p class="scene-desc">The scan becomes a carefully planned digital restoration, shaped around the case requirements and intended outcome.</p><div class="scene-rule"></div></div><div class="tech-tag">02 / CAD DESIGN</div></div>
+  <div class="scene" data-step="2"><img src="images-arches-lab/03-milling.jpg" alt="Precision milling of a zirconia dental restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">03</div><h2 class="scene-title">Precision milling</h2><div class="scene-kicker">Manufacture</div><p class="scene-desc">Approved digital designs move into zirconia production, where controlled machining turns the design into a physical restoration.</p><div class="scene-rule"></div></div><div class="tech-tag">03 / ZIRCONIA PRODUCTION</div></div>
+  <div class="scene" data-step="3"><img src="images-arches-lab/04-precision.jpg" alt="Dental technician refining a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">04</div><h2 class="scene-title">Human craft</h2><div class="scene-kicker">Refine</div><p class="scene-desc">Digital precision meets experienced hands. A technician refines the restoration with attention to finish and natural detail.</p><div class="scene-rule"></div></div><div class="tech-tag">04 / TECHNICIAN FINISHING</div></div>
+  <div class="scene" data-step="4"><img src="images-arches-lab/05- final_v2_rbg.png" alt="Completed full arch implant restoration" style="width:auto;height:451px;object-fit:contain;position:absolute;right:8vw;top:50%;transform:translateY(-50%);filter:saturate(1) contrast(1);"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content" style="left:8vw;right:520px;max-width:400px;"><div class="scene-number">05</div><h2 class="scene-title">Final quality</h2><div class="scene-kicker">Verify</div><p class="scene-desc">The completed restoration is reviewed and prepared for delivery back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">05 / FINAL REVIEW</div></div>
+  <div class="scene" data-step="5"><img src="images-arches-lab/06-brand.jpg" alt="Absolute Arches premium case presentation"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">06</div><h2 class="scene-title">Brand signature</h2><div class="scene-kicker">Partner</div><p class="scene-desc">A trusted partner in digital dental excellence. Your finished case is carefully prepared and shipped back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">06 / READY FOR DELIVERY</div></div>
+  <div class="side-steps" aria-label="Journey progress"><span class="step-dot active"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+  <div class="hud"><span class="hud-label">THE AA PROCESS</span><div class="progress"><div class="progress-fill"></div></div><span class="counter">01 <span style="color:#7f898d">/ 06</span></span></div>
+ </div>
+</section>
+<section class="story-end" id="contact">
+  <div class="eyebrow">Your laboratory. Our precision.</div>
+  <h2>Built behind the scenes.<br><em style="color:var(--bronze)">Made to move you forward.</em></h2>
+  <p>Partner with Absolute Arches for digital dental design and precision manufacturing support.</p>
+  <p><a class="top-cta" style="display:inline-block;margin-top:15px" href="mailto:hello@absolutearches.com">Start a partnership ↗</a></p>
+</section>
+</main>
+<footer class="footer"><span>© Absolute Arches</span><span>Digital dental design · Precision manufacturing</span><span>Precision never sleeps.</span></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script>
+(() => {
+ const story=document.querySelector('.story'), scenes=[...document.querySelectorAll('.scene')], dots=[...document.querySelectorAll('.step-dot')];
+ const fill=document.querySelector('.progress-fill'), counter=document.querySelector('.counter'), reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration=6000;
+ const timeline=anime.timeline({autoplay:false,easing:'linear'});
+ scenes.forEach((scene,i)=>{
+   const start=i*1000, img=scene.querySelector('img'), content=scene.querySelector('.scene-content'), rule=scene.querySelector('.scene-rule'), scan=scene.querySelector('.scanline');
+   timeline.add({targets:scene,opacity:[0,1],scale:[1.075,1],duration:180,easing:'linear'},start);
+   timeline.add({targets:img,scale:[1.12,1.025],translateX:[i%2===0?'-1.4%':'1.4%', '0%'],duration:1000,easing:'linear'},start);
+   timeline.add({targets:content,opacity:[0,1],translateY:['28px','0px'],duration:240,easing:'easeOutCubic'},start+110);
+   timeline.add({targets:rule,scaleX:[0,1],duration:360,easing:'easeOutExpo'},start+310);
+   timeline.add({targets:scan,opacity:[0,.8,0],translateY:['0%','100vh'],duration:620,easing:'linear'},start+130);
+   if(i<scenes.length-1){
+     timeline.add({targets:content,opacity:[1,0],translateY:['0px','-18px'],duration:170,easing:'linear'},start+790);
+     timeline.add({targets:scene,opacity:[1,0],scale:[1,1.055],duration:210,easing:'linear'},start+790);
+   }
+ });
+ let lastStep=-1, ticking=false;
+ function update(){
+   const rect=story.getBoundingClientRect(), total=story.offsetHeight-innerHeight;
+   const p=Math.max(0,Math.min(1,-rect.top/total));
+   if(!reduced) timeline.seek(p*duration);
+   const step=Math.min(5,Math.floor(p*6));
+   fill.style.width=(p*100)+'%';
+   if(step!==lastStep){dots.forEach((d,i)=>d.classList.toggle('active',i===step));counter.innerHTML=String(step+1).padStart(2,'0')+' <span style="color:#7f898d">/ 06</span>';lastStep=step;}
+   ticking=false;
+ }
+ function onScroll(){if(!ticking){requestAnimationFrame(update);ticking=true;}}
+ window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);update();
+ // Small entrance choreography on the opening title, separate from the scroll story.
+ if(!reduced){anime({targets:'.intro .eyebrow',opacity:[0,1],translateY:[18,0],duration:900,delay:250,easing:'easeOutExpo'});anime({targets:'h1',opacity:[0,1],translateY:[36,0],duration:1300,delay:420,easing:'easeOutExpo'});anime({targets:'.intro-copy,.intro-bottom',opacity:[0,1],translateY:[18,0],duration:900,delay:850,easing:'easeOutExpo'});}
+})();
+</script>
+</body>
+</html>
