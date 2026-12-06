@@ -211,7 +211,7 @@ p{margin:0}img{display:block;max-width:100%}
    <div class="scene" data-step="1"><img src="absolute-arches-anime-scroll/images-arches-lab/02- digital scans.jpg" alt="Digital dental CAD design of a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">02</div><h2 class="scene-title">Digital design</h2><div class="scene-kicker">Plan</div><p class="scene-desc">The scan becomes a carefully planned digital restoration, shaped around the case requirements and intended outcome.</p><div class="scene-rule"></div></div><div class="tech-tag">02 / CAD DESIGN</div></div>
    <div class="scene" data-step="2"><img src="absolute-arches-anime-scroll/images-arches-lab/03-milling.jpg" alt="Precision milling of a zirconia dental restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">03</div><h2 class="scene-title">Precision milling</h2><div class="scene-kicker">Manufacture</div><p class="scene-desc">Approved digital designs move into zirconia production, where controlled machining turns the design into a physical restoration.</p><div class="scene-rule"></div></div><div class="tech-tag">03 / ZIRCONIA PRODUCTION</div></div>
    <div class="scene" data-step="3"><img src="absolute-arches-anime-scroll/images-arches-lab/04-precision.jpg" alt="Dental technician refining a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">04</div><h2 class="scene-title">Human craft</h2><div class="scene-kicker">Refine</div><p class="scene-desc">Digital precision meets experienced hands. A technician refines the restoration with attention to finish and natural detail.</p><div class="scene-rule"></div></div><div class="tech-tag">04 / TECHNICIAN FINISHING</div></div>
-   <div class="scene" data-step="4"><img src="absolute-arches-anime-scroll/images-arches-lab/05- final_v2_rbg.png" alt="Completed full arch implant restoration" style="width:auto;height:451px;object-fit:contain;position:absolute;right:8vw;top:50%;transform:translateY(-50%);filter:saturate(1) contrast(1);"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content" style="left:8vw;right:520px;max-width:400px;"><div class="scene-number">05</div><h2 class="scene-title">Final quality</h2><div class="scene-kicker">Verify</div><p class="scene-desc">The completed restoration is reviewed and prepared for delivery back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">05 / FINAL REVIEW</div></div>
+   <div class="scene" data-step="4"><img src="absolute-arches-anime-scroll/images-arches-lab/05- final_v2_rbg.png" alt="Completed full arch implant restoration" style="width:auto;height:451px;object-fit:contain;position:absolute;right:8vw;top:calc(50% - 225.5px);filter:saturate(1) contrast(1);"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content" style="left:8vw;right:520px;max-width:400px;"><div class="scene-number">05</div><h2 class="scene-title">Final quality</h2><div class="scene-kicker">Verify</div><p class="scene-desc">The completed restoration is reviewed and prepared for delivery back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">05 / FINAL REVIEW</div></div>
    <div class="scene" data-step="5"><img src="absolute-arches-anime-scroll/images-arches-lab/06-brand.jpg" alt="Absolute Arches premium case presentation"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">06</div><h2 class="scene-title">Brand signature</h2><div class="scene-kicker">Partner</div><p class="scene-desc">A trusted partner in digital dental excellence. Your finished case is carefully prepared and shipped back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">06 / READY FOR DELIVERY</div></div>
    <div class="side-steps" aria-label="Journey progress"><span class="step-dot active"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
    <div class="hud"><span class="hud-label">THE AA PROCESS</span><div class="progress"><div class="progress-fill"></div></div><span class="counter">01 <span style="color:#7f898d">/ 06</span></span></div>
@@ -606,15 +606,24 @@ $('#yr').textContent=new Date().getFullYear();
  const duration=6000;
  const timeline=anime.timeline({autoplay:false,easing:'linear'});
  scenes.forEach((scene,i)=>{
-  const start=i*1000, img=scene.querySelector('img'), content=scene.querySelector('.scene-content'), rule=scene.querySelector('.scene-rule'), scan=scene.querySelector('.scanline');
-  timeline.add({targets:scene,opacity:[0,1],scale:[1.075,1],duration:180,easing:'linear'},start);
-  timeline.add({targets:img,scale:[1.12,1.025],translateX:[i%2===0?'-1.4%':'1.4%', '0%'],duration:1000,easing:'linear'},start);
-  timeline.add({targets:content,opacity:[0,1],translateY:['28px','0px'],duration:240,easing:'easeOutCubic'},start+110);
-  timeline.add({targets:rule,scaleX:[0,1],duration:360,easing:'easeOutExpo'},start+310);
-  timeline.add({targets:scan,opacity:[0,.8,0],translateY:['0%','100vh'],duration:620,easing:'linear'},start+130);
+  const step=i*1000;
+  // Scene N+1 starts fading in 320ms before the hand-off and is fully opaque
+  // exactly at the step boundary, while the outgoing scene stays visible
+  // underneath. The old scene only fades out once the new one covers it, so the
+  // dark background can never show through (the black flash at each 1/6 step).
+  const inStart=i===0?0:step-320;
+  const img=scene.querySelector('img'), content=scene.querySelector('.scene-content'), rule=scene.querySelector('.scene-rule'), scan=scene.querySelector('.scanline');
+  if(i>0){
+   timeline.add({targets:scene,opacity:[0,1],scale:[1.06,1],duration:320,easing:'easeInOutQuad'},inStart);
+  }
+  // Slow vertical drift gives the image parallax against the pinned text.
+  timeline.add({targets:img,scale:[1.12,1.03],translateY:['-2.2%','2.2%'],translateX:[i%2===0?'-1.4%':'1.4%','0%'],duration:1000,easing:'linear'},step);
+  timeline.add({targets:content,opacity:[0,1],translateY:['28px','0px'],duration:260,easing:'easeOutCubic'},inStart+150);
+  timeline.add({targets:rule,scaleX:[0,1],duration:360,easing:'easeOutExpo'},inStart+310);
+  timeline.add({targets:scan,opacity:[0,.8,0],translateY:['0%','100vh'],duration:620,easing:'linear'},inStart+130);
   if(i<scenes.length-1){
-   timeline.add({targets:content,opacity:[1,0],translateY:['0px','-18px'],duration:170,easing:'linear'},start+790);
-   timeline.add({targets:scene,opacity:[1,0],scale:[1,1.055],duration:210,easing:'linear'},start+790);
+   timeline.add({targets:content,opacity:[1,0],translateY:['0px','-18px'],duration:150,easing:'linear'},step+700);
+   timeline.add({targets:scene,opacity:[1,0],scale:[1,1.03],duration:200,easing:'linear'},step+1000);
   }
  });
  let lastStep=-1, ticking=false;
