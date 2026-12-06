@@ -462,7 +462,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(
 footer img{height:90px;width:auto;margin-bottom:14px}
 footer h4{font:700 15px Manrope,sans-serif;color:#fff;margin:0 0 12px}
 footer a{color:#8DA2C2;text-decoration:none;display:block;padding:5px 0}footer a:hover{color:#fff}
-.huge{font:800 clamp(56px,13vw,200px) Manrope,sans-serif;letter-spacing:-.06em;line-height:.85;margin-top:56px;text-align:center;background:linear-gradient(180deg,#11538A,#02060F 95%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.huge{font:800 clamp(36px,12.1vw,188px) Manrope,sans-serif;letter-spacing:-.06em;line-height:.85;margin-top:56px;text-align:center;background:linear-gradient(180deg,#11538A,#02060F 95%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;display:block}
 @media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
 </style>
@@ -661,12 +661,12 @@ $('#yr').textContent=new Date().getFullYear();
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float depth = max(-mv.z, 0.02);
-    // index2: dsw = p[0] - sX0. Model space == world space here (the cloud is
-    // never rotated; OrbitControls moves the camera), so position.x is p[0].
+    // index2: dsw = p[0] - sX0, in the cloud's own space so the wave travels
+    // with the arch as it sways.
     vScanD = position.x - uScanX;
-    float scanNear = 1.0 - smoothstep(0.0, 0.10, abs(vScanD));
+    float scanNear = 1.0 - smoothstep(0.0, 0.06, abs(vScanD));
     gl_PointSize = clamp(aSize * uSize * uPixelRatio * (2.15 / depth), 1.0, 6.0 * uPixelRatio);
-    gl_PointSize *= 1.0 + scanNear * 0.55;
+    gl_PointSize *= 1.0 + scanNear * 0.30;
     vColor = aColor;
     vNormal = normalize(normalMatrix * n);
     vSeed = aSeed;
@@ -701,30 +701,34 @@ $('#yr').textContent=new Date().getFullYear();
     col *= mix(0.72, 1.0, depthFade);
 
     // ===== Scan wave (index2's dsw logic) =====
-    // dsw < 0  : ahead of the plane -> brighter cyan
-    // dsw ~ 0  : the plane itself   -> bright white-cyan highlight
-    // dsw > 0  : behind the plane   -> dull blue
+    // dsw < 0  : ahead of the plane -> coloured lift
+    // dsw ~ 0  : the plane itself   -> saturated cyan edge
+    // dsw > 0  : behind the plane   -> dimmed
     // index2 hard-cuts on the sign; smoothsteps keep it flowing instead of banding.
     float a      = abs(vScanD);
-    float core   = 1.0 - smoothstep(0.0, 0.045, a);
+    float core   = 1.0 - smoothstep(0.0, 0.05, a);
     float sideA  = 1.0 - smoothstep(-0.03, 0.03, vScanD);   // 1 ahead, 0 behind
-    float ahead  = (1.0 - smoothstep(0.0, 1.05, max(-vScanD, 0.0))) * sideA;
-    float behind = (1.0 - smoothstep(0.0, 1.05, max( vScanD, 0.0))) * (1.0 - sideA);
-    // The additive halo layer must not bloom into a white blob, so it only
-    // takes a fraction of the wave; the solid core layer carries the effect.
+    float ahead  = (1.0 - smoothstep(0.0, 0.62, max(-vScanD, 0.0))) * sideA;
+    float behind = (1.0 - smoothstep(0.0, 0.62, max( vScanD, 0.0))) * (1.0 - sideA);
+    // The additive halo layer must not bloom into a white blob, so it takes no
+    // wave at all; the solid core layer carries the effect.
     float lit    = 1.0 - uHalo;
 
-    // Add light instead of scaling it: the base palette is so dark that a
-    // multiplier would be invisible. Kept deep blue-cyan rather than white so
-    // the red/blue/purple identity survives under the wave.
-    col += vec3(0.028, 0.095, 0.150) * ahead * lit;
-    col += vec3(0.420, 0.720, 0.880) * core  * lit * 0.40;
-    col *= 1.0 - 0.52 * behind * lit;
+    // Keep each particle's own hue: normalise its palette colour so the wave
+    // lifts red/purple/blue saturation instead of washing everything cyan-white.
+    float hueMax = max(max(vColor.r, vColor.g), max(vColor.b, 0.001));
+    vec3 tint = vColor / hueMax;
+
+    // Add light instead of scaling it: the base palette is too dark for a
+    // multiplier to read. Small amounts keep it colourful, not blown out.
+    col += tint * (0.34 * ahead + 0.16 * core) * lit;
+    col += vec3(0.060, 0.300, 0.440) * core * lit * 0.55;
+    col *= 1.0 - 0.45 * behind * lit;
 
     float coreMask = (1.0 - smoothstep(0.72, 1.0, r)) * 0.96;
-    float glow = pow(max(1.0 - r, 0.0), 2.6) * 0.082;
+    float glow = pow(max(1.0 - r, 0.0), 2.6) * 0.055;
     float alpha = mix(coreMask, glow, uHalo) * uOpacity;
-    alpha *= 1.0 + (ahead * 0.45 + core * 0.60) * lit;
+    alpha *= 1.0 + (ahead * 0.30 + core * 0.45) * lit;
     alpha = min(alpha, 1.0);
 
     gl_FragColor = vec4(col, alpha);
@@ -791,7 +795,7 @@ $('#yr').textContent=new Date().getFullYear();
    this.renderer.setClearColor(0x000000, 0);
    this.renderer.outputEncoding = THREE.sRGBEncoding;
    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-   this.renderer.toneMappingExposure = 1.08;
+   this.renderer.toneMappingExposure = 1.12;
    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.mobile ? 1.5 : 1.75));
    this.container.appendChild(this.renderer.domElement);
    this.canvas = this.renderer.domElement;
@@ -1093,7 +1097,13 @@ $('#yr').textContent=new Date().getFullYear();
    this._core.renderOrder = 2;
    this._halo = new THREE.Points(geometry, this._haloMat);
    this._halo.renderOrder = 3;
-   this.scene.add(this._core, this._halo);
+   // Everything lives in one group so the arch can sway in place (index2).
+   this._cloud = new THREE.Group();
+   this._cloud.add(this._core, this._halo);
+   this.scene.add(this._cloud);
+   // Gentle index2-style sway: +/-14deg about the origin, ~24s per cycle.
+   this._swayAmp = 0.244;
+   this._swayPeriod = 3800;   // radians/sec divisor: sin(now / 3800)
    this.points = this._core;
    this.stats = {facets, particleCount: count, teeth: 14, area: totalArea};
 
@@ -1112,7 +1122,7 @@ $('#yr').textContent=new Date().getFullYear();
     uniforms: {
      uTime: {value: 0},
      uPixelRatio: {value: this.renderer.getPixelRatio()},
-     uSize: {value: halo ? 6.4 : 2.22},
+     uSize: {value: halo ? 5.6 : 2.22},
      uDisplace: {value: 0.0032},
      uOpacity: {value: 0},
      uHalo: {value: halo ? 1 : 0},
@@ -1240,6 +1250,10 @@ $('#yr').textContent=new Date().getFullYear();
    for (const m of this.materials) m.uniforms.uScanX.value = this._scanX;
 
    const now = performance.now();
+   // In-place sway (index2's slow rotY oscillation), frozen for reduced motion.
+   if (!this.reduced){
+    this._cloud.rotation.y = this._swayAmp * Math.sin(now / this._swayPeriod);
+   }
    if (this._reveal !== undefined && this._reveal < 1){
     const t = clamp01((now - this._revealStart) / (this.reduced ? 300 : 900));
     const eased = 1 - Math.pow(1 - t, 3);
@@ -1387,7 +1401,10 @@ $('#yr').textContent=new Date().getFullYear();
     const scanT = (performance.now() - hero._scanStart) / 1000;
     const scanU = ((scanT * 0.38) % 1.6) / 1.6;
     const x = hero._scanMin + scanU * (hero._scanMax - hero._scanMin);
-    pMid.set(x, 0, 0).project(cam);
+    // Follow the arch's sway: local (x,0,0) rotated about Y is
+    // (x*cos, 0, -x*sin) in world space.
+    const sway = hero._cloud ? hero._cloud.rotation.y : 0;
+    pMid.set(x * Math.cos(sway), 0, -x * Math.sin(sway)).project(cam);
     if (pMid.z > 1) return;                       // plane behind the eye
 
     const sx = (pMid.x * 0.5 + 0.5) * W;
@@ -1400,27 +1417,26 @@ $('#yr').textContent=new Date().getFullYear();
     const y1 = cy + H * 0.22;
     const h = Math.max(y1 - y0, 1);
 
-    // Soft leading glow, then the bright core (index2's two-layer plane).
-    const gradW = 64;
+    // Soft leading glow, then the core (index2's two-layer plane).
+    const gradW = 56;
     const grad = ctx.createLinearGradient(sx - gradW, 0, sx + 4, 0);
     grad.addColorStop(0, "rgba(95,208,230,0)");
-    grad.addColorStop(1, "rgba(95,208,230,0.13)");
+    grad.addColorStop(1, "rgba(95,208,230,0.10)");
     ctx.fillStyle = grad;
     ctx.fillRect(sx - gradW, y0, gradW + 4, h);
 
-    // 280k particles drown a 1px hairline, so the core is additive and 2px.
+    // 280k particles drown a 1px hairline, so the core is 2px - but blended
+    // normally and only softly blurred, so it stays cyan instead of blooming.
     const lineGrad = ctx.createLinearGradient(0, y0, 0, y1);
-    lineGrad.addColorStop(0, "rgba(180,240,255,0)");
-    lineGrad.addColorStop(0.5, "rgba(180,240,255,0.85)");
-    lineGrad.addColorStop(1, "rgba(180,240,255,0)");
-    ctx.globalCompositeOperation = "lighter";
+    lineGrad.addColorStop(0, "rgba(150,235,255,0)");
+    lineGrad.addColorStop(0.5, "rgba(150,235,255,0.55)");
+    lineGrad.addColorStop(1, "rgba(150,235,255,0)");
     ctx.save();
-    ctx.shadowColor = "rgba(120,225,255,0.85)";
-    ctx.shadowBlur = 9;
+    ctx.shadowColor = "rgba(110,215,255,0.45)";
+    ctx.shadowBlur = 4;
     ctx.fillStyle = lineGrad;
     ctx.fillRect(sx - 1, y0, 2, h);
     ctx.restore();
-    ctx.globalCompositeOperation = "source-over";
    };
 
    const loop = () => {
