@@ -197,7 +197,7 @@ p{margin:0}img{display:block;max-width:100%}
   <div class="ticker">
     <div><b>Overnight design</b><p>Send at close of business — wake up to designs.</p></div>
     <div><b>Open STL workflow</b><p>Files from any intraoral or desktop scanner.</p></div>
-    <div><b><span class="ph">[X]</span> business days</b><p>Door-to-door for manufactured cases.</p></div>
+    <div><b>30 / 45 min design</b><p>Surgery-day turnaround, single / double arch.</p></div>
     <div><b>Partner pricing</b><p>Wholesale rates that leave room for your margin.</p></div>
   </div>
 </section>
@@ -381,12 +381,12 @@ p{margin:0}img{display:block;max-width:100%}
       <div class="kick">Quality &amp; compliance</div><h2>Built to the standard your doctors expect from you.</h2>
       <p class="lead">Your reputation is on every case we make. We document materials, check fit against the design, and give you the paperwork your market requires.</p>
       <div class="qgrid">
-        <div><small>Quality system</small><p><span class="ph">[ISO 13485 status]</span></p></div>
-        <div><small>United States</small><p><span class="ph">[FDA establishment registration]</span></p></div>
-        <div><small>Materials</small><p><span class="ph">[Zirconia and component brands used]</span></p></div>
+        <div><small>Design review</small><p>Every arch is reviewed by a senior full-arch designer before approval.</p></div>
+        <div><small>FDA registration</small><p>Shared Noida facility is an FDA-registered establishment with listed devices.</p></div><!-- TODO: verify the FDA legal entity and registration cover Absolute Arches orders before launch -->
+        <div><small>Materials</small><p>Premium multilayer zirconia, genuine or validated titanium bases, and multi-unit components for major implant systems. Lots are traceable; certificates available on request.</p></div>
         <div><small>Traceability</small><p>Material lot numbers recorded on every case.</p></div>
         <div><small>Fit check</small><p>Every case checked against the approved design.</p></div>
-        <div><small>Remakes</small><p><span class="ph">[Your remake / warranty policy]</span></p></div>
+        <div><small>Remakes</small><p>One-year guarantee on completed cases from invoice date. Return the original case with model work for eligible adjustment, repair or remake at no charge. Interim prostheses carry a 30-day warranty. Excludes removal/reinsertion costs, prescription changes, and third-party alterations.</p></div>
       </div>
     </div>
   </div>
@@ -470,7 +470,7 @@ footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;displ
   <div class="wrap">
     <div><img src="Absolute Arches Landing Page/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
     <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
-    <div><h4>Contact</h4><p><span class="ph">[US address]</span><br>Houston, TX</p><p style="margin-top:10px">Production facility — India</p><p style="margin-top:10px"><span class="ph">[email]</span> · <span class="ph">[phone]</span></p></div>
+    <div><h4>Contact</h4><p>Manufacturing facility — B-12, Sector 1, Noida, Uttar Pradesh 201301, India</p><p style="margin-top:10px">Office — 19A, 4th Floor, Sector 16A, Film City, Noida, Uttar Pradesh 201301, India</p><p style="margin-top:10px">info@powerdentalstudiomilling.com · +1 331 306 1545<br>Mon–Fri · 8:00am–5:00pm IST</p></div>
   </div>
   <div class="huge" aria-hidden="true">Absolute Arches</div>
   <div class="wrap bot">© <span id="yr"></span> Absolute Arches. Lab-to-lab only.</div>
@@ -544,7 +544,7 @@ const svc=[
  {tag:'Crown & bridge',t:'Crowns & bridges',img:'cad',m:'Finished monolithic and layered zirconia crowns and bridges, shaded to your Rx.',d:'Anatomic crown and bridge designs from your scans, returned as files ready for your own mill.'}];
 let mode='m';
 $('#bento').innerHTML=svc.map((s,i)=>`<article class="bc rv"><img src="Absolute Arches Landing Page/img/${s.img}.webp" alt="${s.t}" loading="lazy"><div class="b"><span class="tag">${s.tag}</span><h3>${s.t}</h3><p class="sw" data-i="${i}"></p><div class="t sw"></div></div></article>`).join('');
-const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=mode==='m'?svc[i].m:svc[i].d;c.querySelector('.t').innerHTML=mode==='m'?'Delivered in <span class="ph">[X]</span> business days':'Design file, overnight'})};fill();
+const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=mode==='m'?svc[i].m:svc[i].d;c.querySelector('.t').innerHTML=mode==='m'?'Regional delivery timelines confirmed case by case':'Design file, overnight'})};fill();
 const knob=()=>{const b=$(mode==='m'?'#mMake':'#mDesign');$('#knob').style.left=b.offsetLeft+'px';$('#knob').style.width=b.offsetWidth+'px'};
 const setMode=m=>{if(m===mode)return;mode=m;$('#mDesign').setAttribute('aria-pressed',m==='d');$('#mMake').setAttribute('aria-pressed',m==='m');knob();
   $$('.sw').forEach(e=>e.classList.add('fade'));setTimeout(()=>{fill();$$('.sw').forEach(e=>e.classList.remove('fade'))},260)};
