@@ -129,7 +129,7 @@ p{margin:0}img{display:block;max-width:100%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#5FD0E608 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,#5FD0E608 1px,transparent 1px) 0 0/48px 100%;mask:radial-gradient(70% 60% at 65% 50%,#000,transparent);pointer-events:none;z-index:2}
 #hero3d{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 52% 46% at 63% 40%,#5FD0E61a,transparent 72%),radial-gradient(ellipse 44% 38% at 44% 54%,#1A6BAF26,transparent 74%)}
 #hero3d canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:none}
-#heroScan{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;display:block;z-index:2}
+#heroScan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:1}
 #hero3d canvas:active{cursor:grabbing}
 #heroFallback{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%;opacity:.38;filter:saturate(.65) blur(1px);z-index:1}
 .hud{position:absolute;font:600 12px Manrope,sans-serif;color:#BFE9F3;pointer-events:none;z-index:4;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -643,6 +643,7 @@ $('#yr').textContent=new Date().getFullYear();
   uniform float uPixelRatio;
   uniform float uSize;
   uniform float uDisplace;
+  uniform float uScanX;
   attribute vec3 aNormal;
   attribute vec3 aColor;
   attribute float aSize;
@@ -652,6 +653,7 @@ $('#yr').textContent=new Date().getFullYear();
   varying float vSeed;
   varying float vDepth;
   varying float vSpark;
+  varying float vScanD;
   void main(){
     vec3 n = normalize(aNormal);
     float wave = sin(uTime * 0.8 + aSeed * 6.2831853 + position.x * 4.0 + position.y * 2.5);
@@ -659,7 +661,12 @@ $('#yr').textContent=new Date().getFullYear();
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float depth = max(-mv.z, 0.02);
+    // index2: dsw = p[0] - sX0. Model space == world space here (the cloud is
+    // never rotated; OrbitControls moves the camera), so position.x is p[0].
+    vScanD = position.x - uScanX;
+    float scanNear = 1.0 - smoothstep(0.0, 0.10, abs(vScanD));
     gl_PointSize = clamp(aSize * uSize * uPixelRatio * (2.15 / depth), 1.0, 6.0 * uPixelRatio);
+    gl_PointSize *= 1.0 + scanNear * 0.55;
     vColor = aColor;
     vNormal = normalize(normalMatrix * n);
     vSeed = aSeed;
@@ -676,6 +683,7 @@ $('#yr').textContent=new Date().getFullYear();
   varying float vSeed;
   varying float vDepth;
   varying float vSpark;
+  varying float vScanD;
   void main(){
     vec2 q = gl_PointCoord - 0.5;
     float r = length(q) * 2.0;
@@ -692,9 +700,32 @@ $('#yr').textContent=new Date().getFullYear();
     col = mix(col, vec3(0.42, 0.78, 1.0), rim * 0.16);
     col *= mix(0.72, 1.0, depthFade);
 
-    float core = (1.0 - smoothstep(0.72, 1.0, r)) * 0.96;
+    // ===== Scan wave (index2's dsw logic) =====
+    // dsw < 0  : ahead of the plane -> brighter cyan
+    // dsw ~ 0  : the plane itself   -> bright white-cyan highlight
+    // dsw > 0  : behind the plane   -> dull blue
+    // index2 hard-cuts on the sign; smoothsteps keep it flowing instead of banding.
+    float a      = abs(vScanD);
+    float core   = 1.0 - smoothstep(0.0, 0.045, a);
+    float sideA  = 1.0 - smoothstep(-0.03, 0.03, vScanD);   // 1 ahead, 0 behind
+    float ahead  = (1.0 - smoothstep(0.0, 1.05, max(-vScanD, 0.0))) * sideA;
+    float behind = (1.0 - smoothstep(0.0, 1.05, max( vScanD, 0.0))) * (1.0 - sideA);
+    // The additive halo layer must not bloom into a white blob, so it only
+    // takes a fraction of the wave; the solid core layer carries the effect.
+    float lit    = 1.0 - uHalo;
+
+    // Add light instead of scaling it: the base palette is so dark that a
+    // multiplier would be invisible. Kept deep blue-cyan rather than white so
+    // the red/blue/purple identity survives under the wave.
+    col += vec3(0.028, 0.095, 0.150) * ahead * lit;
+    col += vec3(0.420, 0.720, 0.880) * core  * lit * 0.40;
+    col *= 1.0 - 0.52 * behind * lit;
+
+    float coreMask = (1.0 - smoothstep(0.72, 1.0, r)) * 0.96;
     float glow = pow(max(1.0 - r, 0.0), 2.6) * 0.082;
-    float alpha = mix(core, glow, uHalo) * uOpacity;
+    float alpha = mix(coreMask, glow, uHalo) * uOpacity;
+    alpha *= 1.0 + (ahead * 0.45 + core * 0.60) * lit;
+    alpha = min(alpha, 1.0);
 
     gl_FragColor = vec4(col, alpha);
     #include <tonemapping_fragment>
@@ -1085,8 +1116,7 @@ $('#yr').textContent=new Date().getFullYear();
      uDisplace: {value: 0.0032},
      uOpacity: {value: 0},
      uHalo: {value: halo ? 1 : 0},
-     uScannerPos: {value: new THREE.Vector3(-1.8, 0, 0)},
-     uScannerWidth: {value: 0.12}
+     uScanX: {value: -1.12}
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -1099,10 +1129,16 @@ $('#yr').textContent=new Date().getFullYear();
    this._coreMat = make(false);
    this._haloMat = make(true);
    this.materials = [this._coreMat, this._haloMat];
-   // Scanner animation state (matches index2 exactly)
-   this._scanPhase = 0;
-   this._scanSpeed = 0.38 * 2 * Math.PI;  // 0.38 Hz
-   this._scanRange = 4.4;  // sweep from -2.2 to +2.2 (matches index2: sweep*4-2.2)
+   // Scan wave state. One clock drives both the particle wave and the 2D
+   // scanline so they can never drift apart.
+   // index2: sweep = ((t*0.38) % 1.6) - 0.3, sX0 = sweep*4 - 2.2
+   // That is a 0.38 Hz sawtooth: one left-to-right pass every 4.21s.
+   // Travel is clamped to the arch (+~10% lead) so the wave crosses the teeth
+   // on every pass instead of sitting off-model like index2's ±3 units.
+   this._scanStart = performance.now();
+   this._scanMin = -1.12;
+   this._scanMax = 1.12;
+   this._scanX = this._scanMin;
   }
 
   _calcFitDistance(){
@@ -1195,12 +1231,13 @@ $('#yr').textContent=new Date().getFullYear();
     this._time += dt;
     for (const m of this.materials) m.uniforms.uTime.value = this._time;
    }
-   // Animate scanner sweep (matches index2 exactly: sweep = sin(t*0.38*2PI)*2.2)
-   this._scanPhase += dt;
-   const sweepX = Math.sin(this._scanPhase * this._scanSpeed) * (this._scanRange / 2);
-   for (const m of this.materials) {
-    m.uniforms.uScannerPos.value.set(sweepX, 0, 0);
-   }
+   // Scan wave: 0.38 Hz sawtooth, one left-to-right pass every 4.21s (index2).
+   // Driven by wall-clock time, exactly like index2's now/1000, so the speed is
+   // identical at any frame rate.
+   const scanNow = (performance.now() - this._scanStart) / 1000;
+   const scanU = ((scanNow * 0.38) % 1.6) / 1.6;   // 0 -> 1
+   this._scanX = this._scanMin + scanU * (this._scanMax - this._scanMin);
+   for (const m of this.materials) m.uniforms.uScanX.value = this._scanX;
 
    const now = performance.now();
    if (this._reveal !== undefined && this._reveal < 1){
@@ -1309,10 +1346,9 @@ $('#yr').textContent=new Date().getFullYear();
 
  window.__archHero = hero;
 
-  // ===== Index2-style 2D scanline overlay =====
-  console.log("[Scanline] IIFE starting");
+  // ===== index2-style 2D scanline: the line that rides the scan plane =====
+  // The 3D wave (shader) and this line share hero._scanX, so they stay locked.
   (() => {
-   console.log("[Scanline] Inside IIFE");
    const scanCanvas = document.getElementById("heroScan");
    const hero3d = document.getElementById("hero3d");
    if (!scanCanvas || !hero3d) return;
@@ -1321,82 +1357,76 @@ $('#yr').textContent=new Date().getFullYear();
 
    const size = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    if (W > 0 && H > 0) {
-     scanCanvas.width = W * dpr;
-     scanCanvas.height = H * dpr;
-     scanCanvas.style.width = W + "px";
-     scanCanvas.style.height = H + "px";
-    }
+    W = hero3d.clientWidth;
+    H = hero3d.clientHeight;
+    if (!W || !H) return;
+    scanCanvas.width = Math.round(W * dpr);
+    scanCanvas.height = Math.round(H * dpr);
+    scanCanvas.style.width = W + "px";
+    scanCanvas.style.height = H + "px";
    };
 
    const ro = new ResizeObserver(size);
-   ro.observe(document.body);
+   ro.observe(hero3d);
    size();
-   requestAnimationFrame(size);
 
-   // Scanline animation (matches index2 exactly: 0.38 cycles/sec)
-   let scanPhase = 0;
-   const scanSpeed = 0.38 * 2 * Math.PI;
+   // Reused scratch vectors - no per-frame allocation.
+   const pMid = new THREE.Vector3();
 
-   const drawScan = (now) => {
-    if (!hero3d.clientWidth || !hero3d.clientHeight) return;
+   const drawScan = () => {
+    if (!W || !H) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, scanCanvas.width, scanCanvas.height);
+    ctx.clearRect(0, 0, W, H);
 
     const hero = window.__archHero;
     if (!hero || !hero.ready) return;
 
+    // Position comes from the same wall-clock sawtooth as the shader, so the
+    // line stays exact even when the 3D loop drops frames.
     const cam = hero.camera;
-    
-    // Index2 triangle wave (matches index2 exactly)
-    const t = now / 1000;
-    const sweep = ((t * 0.38) % 1.6) - 0.3;  // -0.3 to 1.3
-    const sX0 = sweep * 4 - 2.2;  // -2.2 to +2.2
+    const scanT = (performance.now() - hero._scanStart) / 1000;
+    const scanU = ((scanT * 0.38) % 1.6) / 1.6;
+    const x = hero._scanMin + scanU * (hero._scanMax - hero._scanMin);
+    pMid.set(x, 0, 0).project(cam);
+    if (pMid.z > 1) return;                       // plane behind the eye
 
-    // Match index2's projection: use camera's view matrix to project scan plane X
-    // The scan plane is at world X = sX0, Z = 0 (vertical plane through origin)
-    // Camera looks at origin (0,0,0)
-    // Project the scan plane intersection with camera's view
-    
-    // For a vertical scan plane at world X = sX0, find its screen position
-    // Camera looks at (0,0,0), so the scan plane intersects the view at world X = sX0, Z = 0
-    // In camera space: point = (sX0 - camPos.x, 0 - camPos.y, -camPos.z)
-    // Project to screen: screenX = W/2 + (x_cam / -z_cam) * focal
-    const fov = cam.fov * Math.PI / 180;
-    const focal = hero3d.clientHeight / (2 * Math.tan(fov / 2));
-    
-    const x_cam = sX0 - cam.position.x;
-    const z_cam = -cam.position.z;  // distance to origin
-    const screenX = hero3d.clientWidth * 0.5 + (x_cam / z_cam) * focal;
-    
-    const scanTop = hero3d.clientHeight * 0.15;
-    const scanBottom = hero3d.clientHeight * 0.85;
+    const sx = (pMid.x * 0.5 + 0.5) * W;
+    if (sx < -80 || sx > W + 80) return;          // fully off-frame
+    const cy = (-pMid.y * 0.5 + 0.5) * H;
 
-    // Gradient background (index2 style)
-    const gradW = 64 * dpr;
-    const grad = ctx.createLinearGradient(screenX - gradW, 0, screenX + 4 * dpr, 0);
+    // Constant-height band around the plane (index2 uses cy-sc*.7 .. cy+sc*.5),
+    // so it reads as a scan plane rather than a segment of the arch.
+    const y0 = cy - H * 0.30;
+    const y1 = cy + H * 0.22;
+    const h = Math.max(y1 - y0, 1);
+
+    // Soft leading glow, then the bright core (index2's two-layer plane).
+    const gradW = 64;
+    const grad = ctx.createLinearGradient(sx - gradW, 0, sx + 4, 0);
     grad.addColorStop(0, "rgba(95,208,230,0)");
     grad.addColorStop(1, "rgba(95,208,230,0.13)");
     ctx.fillStyle = grad;
-    ctx.fillRect(screenX - gradW, scanTop, gradW + 4 * dpr, scanBottom - scanTop);
+    ctx.fillRect(sx - gradW, y0, gradW + 4, h);
 
-    // Bright scanline core (1px vertical line)
-    const lineGrad = ctx.createLinearGradient(0, scanTop, 0, scanBottom);
+    // 280k particles drown a 1px hairline, so the core is additive and 2px.
+    const lineGrad = ctx.createLinearGradient(0, y0, 0, y1);
     lineGrad.addColorStop(0, "rgba(180,240,255,0)");
-    lineGrad.addColorStop(0.5, "rgba(180,240,255,0.5)");
+    lineGrad.addColorStop(0.5, "rgba(180,240,255,0.85)");
     lineGrad.addColorStop(1, "rgba(180,240,255,0)");
+    ctx.globalCompositeOperation = "lighter";
+    ctx.save();
+    ctx.shadowColor = "rgba(120,225,255,0.85)";
+    ctx.shadowBlur = 9;
     ctx.fillStyle = lineGrad;
-    ctx.fillRect(screenX, scanTop, 1 * dpr, scanBottom - scanTop);
+    ctx.fillRect(sx - 1, y0, 2, h);
+    ctx.restore();
+    ctx.globalCompositeOperation = "source-over";
    };
 
-   const loop = (now) => {
-    console.log("[Scanline] loop tick", now);
-    drawScan(now);
+   const loop = () => {
+    drawScan();
     requestAnimationFrame(loop);
    };
-   console.log("[Scanline] Starting loop");
    requestAnimationFrame(loop);
   })();
 })();
