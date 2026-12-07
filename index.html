@@ -356,7 +356,7 @@ body.fx-on .aa-cursor{opacity:1}
 .hud{position:absolute;font:600 12px Manrope,sans-serif;color:#BFE9F3;pointer-events:none;z-index:4;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .hud b{display:inline-block;padding:6px 10px;border-radius:8px;background:#0B1F45b3;border:1px solid #5FD0E640;backdrop-filter:blur(6px);font-weight:600}
 .hud i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow);animation:pulse 1.8s infinite}
-.h1{top:20%;right:8%}.h3{top:44%;right:3%}
+.h3{top:44%;right:3%}
 .hcopy{position:relative;z-index:4;margin-top:auto;padding:0 max(5vw,18px) 40px;pointer-events:none}
 .hcopy .wrap>*{pointer-events:none}.hcopy .acts{pointer-events:auto}
 .arch-load{position:absolute;z-index:5;left:70%;top:32%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:13px;pointer-events:none;transition:opacity .65s ease,visibility .65s;color:#BFE9F3}
@@ -387,8 +387,8 @@ body.fx-on .aa-cursor{opacity:1}
 .ticker{position:relative;z-index:3;border-top:1px solid #ffffff14;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#03091699;backdrop-filter:blur(8px)}
 .ticker div{padding:20px max(2vw,14px);border-left:1px solid #ffffff14}.ticker div:first-child{border-left:0}
 .ticker b{font:700 16px Manrope,sans-serif;display:block}.ticker p{font-size:13.5px;color:#8DA2C2}
-@media(max-width:900px){.hrow{grid-template-columns:1fr}.ticker{grid-template-columns:1fr 1fr}.ticker div:nth-child(3){border-left:0}.ticker div:nth-child(n+3){border-top:1px solid #ffffff14}.h3{display:none}.h1{top:16%;right:5%}}
-@media(max-width:600px){.hero{min-height:auto}.hcopy{margin-top:56vh}#hero3d{height:62vh}.hero h1{font-size:44px}.h1{display:none}.arch-load{top:26vh;left:50%}.arch-load .track{width:150px}}
+@media(max-width:900px){.hrow{grid-template-columns:1fr}.ticker{grid-template-columns:1fr 1fr}.ticker div:nth-child(3){border-left:0}.ticker div:nth-child(n+3){border-top:1px solid #ffffff14}.h3{display:none}}
+@media(max-width:600px){.hero{min-height:auto}.hcopy{margin-top:56vh}#hero3d{height:62vh}.hero h1{font-size:44px}.arch-load{top:26vh;left:50%}.arch-load .track{width:150px}}
 @media(min-width:601px) and (max-width:900px){.hcopy{margin-top:42vh}}
 </style>
 <section class="hero" id="top">
@@ -401,7 +401,6 @@ body.fx-on .aa-cursor{opacity:1}
     <div class="track"><i id="archLoadBar"></i></div>
     <span class="pct" id="archLoadPct">0%</span>
   </div>
-  <div class="hud h1"><i></i><b id="hudFacets">STL surface · loading</b></div>
   <div class="hud h3"><i></i><b id="hudName">Upper arch · 14 teeth</b></div>
   <div class="hcopy"><div class="wrap">
     <h1 id="h1" aria-label="Absolute precision. Arch after arch."><span class="l1" aria-hidden="true">Absolute <span class="rot" id="rot"><span class="on">precision.</span><span>fit.</span><span>discretion.</span><span>capacity.</span></span></span><span class="l2" aria-hidden="true"><span class="w"><span class="arch">Arch after arch.</span></span></span></h1>
@@ -747,7 +746,7 @@ footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;displ
 </section>
 <footer>
   <div class="wrap">
-    <div><img src="assets/images/logo/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
+    <div><img src="assets/images/logo/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories all over the world.</p></div>
     <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#surgery">Capacity</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
     <div id="footContact"><h4>Contact</h4></div>
   </div>
@@ -848,7 +847,7 @@ setInterval(stamp,30000);
 // below build the markup, so content changes never require layout changes.
 const AA = {
  contact: {
-  email:'info@powerdentalstudiomilling.com',
+  email:'info@absolutearches.com',
   phone:'+1 331 306 1545',
   hours:'Mon–Fri · 8:00am–5:00pm IST',
   manufacturing:'Manufacturing facility — B-12, Sector 1, Noida, Uttar Pradesh 201301, India',
@@ -978,7 +977,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(submitting)return
   try{localStorage.removeItem(KEY)}catch(err){}
   location.assign('/thank-you.html');
  }catch(err){
-  $('#err').textContent='We could not send your request just now. Please try again, or email info@powerdentalstudiomilling.com.';
+  $('#err').textContent='We could not send your request just now. Please try again, or email info@absolutearches.com.';
   submitting=false;submitBtn.disabled=false;submitBtn.textContent=label;form.removeAttribute('aria-busy');
  }});
 
@@ -996,7 +995,7 @@ const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 ['shift','services','surgery','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
 const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
-$('#footContact').innerHTML=`<h4>Contact</h4><p>${AA.contact.manufacturing}</p><p style="margin-top:10px">${AA.contact.office}</p><p style="margin-top:10px">${AA.contact.email} · ${AA.contact.phone}<br>${AA.contact.hours}</p>`;
+$('#footContact').innerHTML=`<h4>Contact</h4><p>${AA.contact.office}</p><p style="margin-top:10px">${AA.contact.email}<br>${AA.contact.phone}<br>${AA.contact.hours}</p>`;
 $('#yr').textContent=new Date().getFullYear();
 
 }
@@ -1712,7 +1711,6 @@ $('#yr').textContent=new Date().getFullYear();
 
  const container = document.getElementById('hero3d');
  const fallback = document.getElementById('heroFallback');
- const hudFacets = document.getElementById('hudFacets');
  const hudName = document.getElementById('hudName');
  const loadWrap = document.getElementById('archLoad');
  const loadText = document.getElementById('archLoadText');
@@ -1742,7 +1740,6 @@ $('#yr').textContent=new Date().getFullYear();
    modelUrl: 'stlfiles/Teeth.stl',
    onProgress: paintProgress,
    onReady: stats => {
-    if (hudFacets) hudFacets.textContent = 'LIVE STL · ' + stats.facets.toLocaleString('en-US') + ' facets';
     if (hudName) hudName.textContent = 'Upper arch · ' + stats.teeth + ' teeth';
     if (loadText) loadText.textContent = 'Surface mapped';
     if (loadBar) loadBar.style.width = '100%';
