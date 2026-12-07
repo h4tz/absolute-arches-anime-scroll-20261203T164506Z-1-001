@@ -195,7 +195,7 @@ p{margin:0}img{display:block;max-width:100%}
 .to-top:hover{background:#11538A}
 
 /* footer wordmark reveal */
-footer .huge{opacity:0;transform:translateY(26px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+footer .huge{opacity:1;transform:none;transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
 footer.in .huge{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
  footer .huge,.cap .m b,.cap .m i,.svc-detail .sd-vis img{opacity:1!important;transform:none!important}
@@ -590,6 +590,7 @@ body.fx-on .aa-cursor{opacity:1}
   </div>
 </section>
 
+<style>
 .why .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:44px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 .col{border-radius:26px;padding:clamp(22px,3vw,34px);border:1px solid var(--line);background:var(--bg2)}
@@ -607,49 +608,21 @@ body.fx-on .aa-cursor{opacity:1}
 @media(max-width:960px){.wgrid{grid-template-columns:1fr 1fr}.why .top{grid-template-columns:1fr;gap:0}}
 @media(max-width:700px){.cmp{grid-template-columns:1fr}}@media(max-width:520px){.wgrid{grid-template-columns:1fr}}
 </style>
-<style>
-.cap{background:var(--bg)}
-.cap .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,5vw,72px);align-items:center}
-.wl{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:4px}
-.wl li{padding:16px 0;border-top:1px solid var(--line)}.wl b{font:700 17px Manrope,sans-serif;display:block}.wl span{color:var(--mute);font-size:15px}
-.ccard{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,2.6vw,32px);box-shadow:0 40px 80px -50px #0E2C6299}
-.ccard h3{font-size:22px}.ccard .csub{color:var(--mute);font-size:14px;margin-top:4px}
-.bars{position:relative;height:240px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(4px,1vw,10px);align-items:end;margin:28px 0 8px}
-.bar{display:flex;flex-direction:column-reverse;height:100%;justify-content:flex-start}
-.bar .y{background:light-dark(#C7D3E2,#2A3F63);border-radius:0 0 6px 6px;transition:height .5s cubic-bezier(.2,.8,.2,1)}
-.bar .o{background:linear-gradient(180deg,#5FD0E6,#1A6BAF);border-radius:6px 6px 0 0;transition:height .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 18px #5FD0E655}
-.capl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55;pointer-events:none}
-.capl span{position:absolute;left:0;top:-26px;font:600 12px Manrope,sans-serif;background:var(--card);padding:2px 6px;border-radius:6px}
-.mo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(4px,1vw,10px);font:600 12px Manrope,sans-serif;color:var(--mute);text-align:center}
-.cctl{margin-top:22px}.cctl label{font:600 14px Manrope,sans-serif;color:var(--ink);display:flex;justify-content:space-between;gap:12px}
-.cctl input{width:100%;height:44px;accent-color:#11538A}
-.cres{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
-.cres span{display:flex;gap:8px;align-items:center}.cres i{width:14px;height:14px;border-radius:4px}
-.cout{margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--bg2);font-weight:500}
-.cout b{color:var(--acc)}
-@media(max-width:900px){.cap .wrap{grid-template-columns:1fr}}
-@media(max-width:480px){.mo span:nth-child(even){visibility:hidden}}
-</style>
-<section class="band cap" id="why">
+<section class="band why" id="why">
   <div class="wrap">
-    <div class="rv">
-      <div class="kick">Why outsource</div><h2>Grow your sales, not your overhead.</h2>
-      <p class="lead">The labs growing fastest spend their energy on doctors, not on hiring technicians and financing machines. Keep the customer relationship. Hand us the bench work.</p>
-      <ul class="wl">
-        <li><b>Scale without hiring</b><span>Take on more doctors without recruiting, training and retaining CAD designers and technicians.</span></li>
-        <li><b>No capital tied up</b><span>Skip the mills, printers, furnaces and software licences. Pay per case, only when you have work.</span></li>
-        <li><b>Work while you sleep</b><span>Our day is your night. US files are designed overnight.</span></li>
-        <li><b>Absorb the peaks</b><span>Use us as overflow capacity in busy months, or as your full back office all year round.</span></li>
-      </ul>
+    <div class="top rv"><div><div class="kick">Why outsource</div><h2>Grow your sales, not your overhead.</h2></div>
+      <p class="lead">The labs growing fastest spend their energy on doctors, not on hiring technicians and financing machines. Keep the customer relationship. Hand us the bench work.</p></div>
+    <div class="cmp" id="cmp">
+      <div class="col rv" id="cmpIn"><h3>Building it in-house <small>What you carry</small></h3>
+        <ul><li><span class="dot">✕</span><s>Recruiting, training and retaining CAD designers</s></li><li><span class="dot">✕</span><s>Mills, printers and sintering furnaces</s></li><li><span class="dot">✕</span><s>Design software licences</s></li><li><span class="dot">✕</span><s>Idle capacity in quiet months</s></li></ul></div>
+      <div class="col ours rv"><h3>With Absolute Arches <small>What you get</small></h3>
+        <ul><li><span class="dot">✓</span>Take on more doctors without hiring</li><li><span class="dot">✓</span>No capital tied up — pay per case</li><li><span class="dot">✓</span>US files designed overnight</li><li><span class="dot">✓</span>Overflow capacity, or your full back office</li></ul></div>
     </div>
-    <div class="ccard rv">
-      <h3>Win more doctors. Keep your bench.</h3>
-      <p class="csub">Illustrative year of case volume against a fixed in-house bench.</p>
-      <div class="bars" id="bars"><div class="capl" id="capl"><span>Your bench capacity</span></div></div>
-      <div class="mo" id="mo"></div>
-      <div class="cctl"><label for="grow"><span>New doctors you take on</span><span id="growV"></span></label><input type="range" id="grow" min="0" max="80" value="15" step="5"></div>
-      <div class="cres"><span><i style="background:var(--line);border:1px solid var(--mute)"></i>Made on your bench</span><span><i style="background:linear-gradient(#5FD0E6,#1A6BAF)"></i>Sent to Absolute Arches</span></div>
-      <p class="cout" id="cout"></p>
+    <div class="wgrid">
+      <div class="sp rv"><h3>Scale without hiring</h3><p>Take on more doctors without recruiting, training and retaining CAD designers and technicians.</p></div>
+      <div class="sp rv"><h3>No capital tied up</h3><p>Skip the mills, printers, furnaces and software licences. Pay per case, only when you have work.</p></div>
+      <div class="sp rv"><h3>Work while you sleep</h3><p>Our day is your night. US files are designed overnight.</p></div>
+      <div class="sp rv"><h3>Absorb the peaks</h3><p>Use us as overflow capacity in busy months, or as your full back office all year round.</p></div>
     </div>
   </div>
 </section>
@@ -994,7 +967,7 @@ toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smoot
 // reveals
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
-const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmpIn'));
+const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmp'));
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 ['shift','services','surgery','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
 const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
