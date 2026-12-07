@@ -940,33 +940,6 @@ const selectQuality=i=>{if(i===qSel)return;qSel=i;const p=$('#qcPanel');p.classL
 $$('#qcList .qc-tab').forEach(b=>{b.addEventListener('click',()=>selectQuality(+b.dataset.i));b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();const n=(+b.dataset.i+1)%AA.quality.length;selectQuality(n);$(`#qcList .qc-tab[data-i="${n}"]`).focus()}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();const n=(+b.dataset.i-1+AA.quality.length)%AA.quality.length;selectQuality(n);$(`#qcList .qc-tab[data-i="${n}"]`).focus()}})});
 renderQuality();
 
-// ===== capacity metrics =====
-$('#capMetrics').innerHTML=AA.metrics.map((m,i)=>`<div class="m fx-float" style="--fx-float:3px;--fx-float-dur:${10+i}s;--fx-float-delay:${(i*.6).toFixed(1)}s"><b>${m.value}</b><span>${m.label}</span><i></i></div>`).join('');
-const animateNum=el=>{
- const raw=el.textContent,tokens=[...raw.matchAll(/\d[\d,]*/g)];
- if(!tokens.length)return;
- const targets=tokens.map(t=>parseInt(t[0].replace(/,/g,''),10)),start=performance.now(),dur=1100;
- const tick=now=>{
-  const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3);let out=raw,off=0;
-  tokens.forEach((t,k)=>{
-   const orig=t[0],val=Math.round(targets[k]*e),rep=orig.includes(',')?val.toLocaleString('en-US'):String(val),idx=t.index+off;
-   out=out.slice(0,idx)+rep+out.slice(idx+orig.length);off+=rep.length-orig.length;
-  });
-  el.textContent=out;
-  if(p<1)requestAnimationFrame(tick);else el.textContent=raw;
- };
- requestAnimationFrame(tick);
-};
-const capObs=new IntersectionObserver(es=>{if(es[0].isIntersecting){$('#capacity').classList.add('in');if(!reduce)$$('#capMetrics b').forEach(animateNum);capObs.disconnect()}},{threshold:.25});capObs.observe($('#capacity'));
-
-
-
-const capObs=new IntersectionObserver(es=>{if(es[0].isIntersecting){$('#capacity').classList.add('in');if(!reduce)$$('#capMetrics b').forEach(animateNum);capObs.disconnect()}},{threshold:.25});capObs.observe($('#capacity'));
-
-
-
-// ===== manufacturing scan viewer (point-cloud) =====
-// ===== manufacturing timer dial =====
 // spotlight
 // spotlight
 $$('.sp').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
@@ -1007,7 +980,7 @@ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.targ
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
 const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmp'));
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-['shift','services','capacity','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
+['shift','services','surgery-timer','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
 const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
 $('#footContact').innerHTML=`<h4>Contact</h4><p>${AA.contact.manufacturing}</p><p style="margin-top:10px">${AA.contact.office}</p><p style="margin-top:10px">${AA.contact.email} · ${AA.contact.phone}<br>${AA.contact.hours}</p>`;
 $('#yr').textContent=new Date().getFullYear();
