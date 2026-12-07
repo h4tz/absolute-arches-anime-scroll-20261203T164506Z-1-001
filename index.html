@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Poppins:wght@700&family=Nunito:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a precision lab talking bench-to-bench with US lab owners — confident, technical, quiet.
    IDEA: the CAD workstation at night — a live point-cloud scan of an arch, HUD readouts, a shift clock.
@@ -437,6 +438,13 @@ body.fx-on .aa-cursor{opacity:1}
 .mq div{display:flex;gap:48px;width:max-content;animation:mq 38s linear infinite}
 .mq span{font:800 clamp(34px,5vw,64px) Manrope,sans-serif;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.2px #4A8FBC;white-space:nowrap;display:flex;gap:48px;align-items:center}
 .mq span:nth-child(odd){color:#E8F3FB;-webkit-text-stroke:0}
+/* per-brand wordmark imitations (close free fonts, not the proprietary originals) */
+.mq .b-allonx{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.03em}
+.mq .b-amann{font-family:Montserrat,sans-serif;font-weight:600;letter-spacing:.01em;text-transform:uppercase;-webkit-text-stroke-width:2px}
+.mq .b-aidite{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.01em}
+.mq .b-ivoclar{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.015em}
+.mq .b-imes{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.03em}
+.mq .b-mihm{font-family:Nunito,sans-serif;font-weight:700;letter-spacing:-.01em}
 .mq span::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 18px var(--glow)}
 @keyframes mq{to{transform:translateX(-50%)}}
 </style>
@@ -774,8 +782,15 @@ $$('#menu a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('o
 
 
 // marquee
-const items=['All-on-X','Amann Girrbach','Aidite','Ivoclar','Imes Icore','Mihm-Vogt'];
-$('#mq').innerHTML=[...items,...items].map(s=>`<span>${s}</span>`).join('');
+const items=[
+ {name:'All-on-X',cls:'b-allonx'},
+ {name:'AmannGirrbach',cls:'b-amann'},
+ {name:'Aidite',cls:'b-aidite'},
+ {name:'ivoclar',cls:'b-ivoclar'},
+ {name:'imes-icore',cls:'b-imes'},
+ {name:'mihmvogt',cls:'b-mihm'}
+];
+$('#mq').innerHTML=[...items,...items].map(({name,cls})=>`<span class="${cls}">${name}</span>`).join('');
 
 // ===== night-shift dial =====
 const zones=[['Eastern','America/New_York'],['Central','America/Chicago'],['Mountain','America/Denver'],['Pacific','America/Los_Angeles']];
@@ -850,7 +865,7 @@ const AA = {
   email:'info@absolutearches.com',
   phone:'+1 331 306 1545',
   hours:'Mon–Fri · 8:00am–5:00pm IST',
-  office:'Office — 19A, 4th Floor, Sector 16A, Film City, Noida, Uttar Pradesh 201301, India'
+  office:'Office — C-15, 4th Floor, Mayur Vihar-1, Delhi-110091'
  },
  states:['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','Outside the US'],
  formProducts:['Crowns & bridges','Implant crowns','All-on-X','Surgical guides'],
