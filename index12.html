@@ -994,7 +994,7 @@ toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smoot
 // reveals
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
-const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmp'));
+const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmpIn'));
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 ['shift','services','surgery','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
 const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
