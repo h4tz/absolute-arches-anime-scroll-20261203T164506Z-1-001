@@ -329,7 +329,7 @@ body.fx-on .aa-cursor{opacity:1}
 .nav.open ul{display:flex}.nav ul a{display:block;padding:14px}.burger{display:grid;place-items:center}.nav .cta{display:none}}
 </style>
 <header class="nav" id="nav"><div class="in">
-  <a class="logo" href="#top" aria-label="Absolute Arches home"><img src="absolute-arches-anime-scroll/assets/logo/absolute_arches_icon_concept_6_transparent.png" alt="Absolute Arches"></a>
+  <a class="logo" href="#top" aria-label="Absolute Arches home"><img src="assets/images/logo/logo_header.png" alt="Absolute Arches"></a>
   <ul id="menu"><li><a href="#shift">Overnight</a></li><li><a href="#services">Services</a></li><li><a href="#how">How it works</a></li><li><a href="#why">Why outsource</a></li><li><a href="#quality">Quality</a></li></ul>
   <a class="btn pri cta mag" href="#partner">Send a test case</a>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
@@ -526,7 +526,6 @@ body.fx-on .aa-cursor{opacity:1}
       <div><div class="kick">Services</div><h2>Pick design only, or the finished restoration.</h2><p class="lead">Every product is available both ways. Choose per case.</p></div>
       <div class="tog" role="group" aria-label="Service mode" id="tog"><span class="knob" id="knob"></span><button id="mDesign" aria-pressed="false">Design only</button><button id="mMake" aria-pressed="true">Design + manufacture</button></div>
     </div>
-    <div class="svc-detail" id="svcDetail" aria-live="polite"></div>
     <div class="bento" id="bento"></div>
   </div>
 </section>
@@ -836,17 +835,17 @@ $$('#aaDots .step-dot').forEach(d=>d.addEventListener('click',()=>{const story=d
 let mode='m',sel=0;
 const svc=AA.services;
 const svcDesc=s=>mode==='m'?s.make:s.design;
-const renderDetail=()=>{const s=svc[sel];$('#svcDetail').innerHTML=`<div class="sd-vis fx-tilt fx-glare" data-fx-strength="high"><img src="assets/images/hero/${s.img}.webp" alt="${s.title}"></div><div class="sd-body"><span class="sd-tag fx-float" style="--fx-float:3px;--fx-float-dur:9s">${s.tag}</span><h3>${s.title}</h3><p class="sd-desc">${svcDesc(s)}</p><div class="sd-list">${s.deliverables.map(d=>`<span>${d}</span>`).join('')}</div><div class="sd-specs"><div><b>Mode</b> — ${mode==='m'?'Design + manufacture':'Design only'}</div><div><b>Profile</b> — ${s.specs}</div></div><div class="sd-hint">Select another card to compare services.</div></div>`};
-const selectSvc=i=>{if(i===sel)return;sel=i;const d=$('#svcDetail');d.classList.add('swap');$$('#bento .bc').forEach((c,j)=>{c.classList.toggle('sel',j===sel);c.setAttribute('aria-pressed',j===sel)});setTimeout(()=>{renderDetail();d.classList.remove('swap')},170)};
+const selectSvc=i=>{if(i===sel)return;sel=i;$$('#bento .bc').forEach((c,j)=>{c.classList.toggle('sel',j===sel);c.setAttribute('aria-pressed',j===sel)})};
 $('#bento').innerHTML=svc.map((s,i)=>`<article class="bc rv fx-tilt${i===0?' sel':''}" data-fx-strength="low" data-i="${i}" role="button" tabindex="0" aria-pressed="${i===0}"><img src="assets/images/hero/${s.img}.webp" alt="${s.title}" loading="lazy"><div class="b fx-depth"><span class="tag">${s.tag}</span><h3>${s.title}</h3><p class="sw" data-i="${i}"></p><div class="t sw"></div></div></article>`).join('');
-const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=svcDesc(svc[i]);c.querySelector('.t').innerHTML=mode==='m'?'Regional delivery timelines confirmed case by case':'Design file, overnight'})};fill();renderDetail();
+const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=svcDesc(svc[i]);c.querySelector('.t').innerHTML=mode==='m'?'Regional delivery timelines confirmed case by case':'Design file, overnight'})};fill();
 $$('#bento .bc').forEach(c=>{c.addEventListener('click',()=>selectSvc(+c.dataset.i));c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectSvc(+c.dataset.i)}})});
 const knob=()=>{const b=$(mode==='m'?'#mMake':'#mDesign');$('#knob').style.left=b.offsetLeft+'px';$('#knob').style.width=b.offsetWidth+'px'};
 const setMode=m=>{if(m===mode)return;mode=m;$('#mDesign').setAttribute('aria-pressed',m==='d');$('#mMake').setAttribute('aria-pressed',m==='m');knob();
-  $$('.sw').forEach(e=>e.classList.add('fade'));setTimeout(()=>{fill();renderDetail();$$('.sw').forEach(e=>e.classList.remove('fade'))},260)};
+  $$('.sw').forEach(e=>e.classList.add('fade'));setTimeout(()=>{fill();$$('.sw').forEach(e=>e.classList.remove('fade'))},260)};
 $('#mDesign').addEventListener('click',()=>setMode('d'));$('#mMake').addEventListener('click',()=>setMode('m'));
 const kro=new ResizeObserver(knob);kro.observe($('#tog'));
 // card tilt is handled by AAFX (data-fx / .fx-tilt) at the end of the document
+ (data-fx / .fx-tilt) at the end of the document
 
 // ===== partnership tabs =====
 let pSel=0;
