@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="arch-7-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#8FD8FF" />
+      <stop offset="35%" stop-color="#AEE4FF" />
+      <stop offset="70%" stop-color="#CBEDFF" />
+      <stop offset="100%" stop-color="#E1F5FF" />
+    </linearGradient>
+  </defs>
+
+  <rect id="bg-canvas" width="256" height="256" fill="#09121A" />
+
+  <g id="dental-arch-7-teeth" fill="url(#arch-7-grad)" transform="translate(0 64)">
+    <path id="arch-base" d="M 8 106 Q 128 60 248 106 Q 249 108 247 109 Q 128 73 9 109 Q 7 108 8 106 Z" />
+
+    <path id="tooth-1" d="M 19 91 C 19 69 25 58 34 57 C 36 57 37 59 38 62 L 41 83 C 33 86 25 88 19 91 Z" />
+
+    <path id="tooth-2" d="M 45 81 L 41 55 C 41 42 49 34 61 34 C 66 34 69 37 70 42 L 74 72 C 63 75 53 78 45 81 Z" />
+
+    <path id="tooth-3" d="M 78 71 L 74 39 C 74 24 84 16 99 16 C 105 16 108 20 109 26 L 111 66 C 99 67 88 69 78 71 Z" />
+
+    <path id="tooth-4" d="M 116 66 L 114 23 C 114 14 121 10 128 10 C 135 10 142 14 142 23 L 140 66 C 132 65 124 65 116 66 Z" />
+
+    <path id="tooth-5" d="M 145 66 L 147 26 C 148 20 151 16 157 16 C 172 16 182 24 182 39 L 178 71 C 168 69 157 67 145 66 Z" />
+
+    <path id="tooth-6" d="M 182 72 L 186 42 C 187 37 190 34 195 34 C 207 34 215 42 215 55 L 211 81 C 203 78 193 75 182 72 Z" />
+
+    <path id="tooth-7" d="M 215 83 L 218 62 C 219 59 220 57 222 57 C 231 58 237 69 237 91 C 231 88 223 86 215 83 Z" />
+  </g>
+</svg>
