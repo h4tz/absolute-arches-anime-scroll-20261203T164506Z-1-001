@@ -532,60 +532,64 @@ body.fx-on .aa-cursor{opacity:1}
 
 <!-- ===== Surgery Timer ===== -->
 <style>
-.surgery-timer{background:var(--deep);color:#fff}
-.surgery-timer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
-.surgery-timer .kick{font:600 14px Manrope,sans-serif;color:var(--acc);margin-bottom:16px;display:flex;gap:10px;align-items:center}
-.surgery-timer .kick::before{content:"";width:28px;height:2px;background:currentColor}
-.surgery-timer h2{font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-.025em}
-.surgery-timer .lead{font-size:18px;color:var(--mute);max-width:60ch;margin-top:20px}
-.surgery-timer .timer-options{display:flex;gap:16px;margin:24px 0;flex-wrap:wrap}
-.surgery-timer .timer-btn{min-height:56px;padding:0 28px;border-radius:999px;border:2px solid #ffffff2a;background:transparent;color:#C9D7EA;font:700 14px Manrope,sans-serif;cursor:pointer;transition:all .2s}
-.surgery-timer .timer-btn[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
-.surgery-timer .timer-display{margin-top:24px;padding:28px;border-radius:24px;background:linear-gradient(140deg,#0E2C62,#0A1834);border:1px solid #4A8FBC44;text-align:center}
-.surgery-timer .timer-value{font:800 clamp(48px,8vw,96px)/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.surgery-timer .timer-label{font:600 14px Manrope,sans-serif;color:var(--glow);letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
-.surgery-timer .timer-sub{font:500 16px Manrope,sans-serif;color:#8DA2C2;margin-top:12px}
-.surgery-timer .timer-circle{width:220px;height:220px;border-radius:50%;margin:24px auto 0;position:relative}
-.surgery-timer .timer-circle svg{width:100%;height:100%;transform:rotate(-90deg)}
-.surgery-timer .timer-circle circle.track{fill:none;stroke:#ffffff12;stroke-width:8}
-.surgery-timer .timer-circle circle.progress{fill:none;stroke:url(#timerGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:552.92;stroke-dashoffset:552.92;transition:stroke-dashoffset .5s}
-@media(max-width:900px){.surgery-timer .wrap{grid-template-columns:1fr}}
+.sd{background:var(--deep);color:#fff}
+.sd .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.sd .kick{font:600 14px Manrope,sans-serif;color:var(--acc);margin-bottom:16px;display:flex;gap:10px;align-items:center}
+.sd .kick::before{content:"";width:28px;height:2px;background:currentColor}
+.sd h2{font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-.025em}
+.sd .lead{font-size:18px;color:var(--mute);max-width:60ch;margin-top:20px}
+.sd .sdstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.sd .sdstats div{padding:20px;border-radius:16px;background:linear-gradient(140deg,#0E2C62,#0A1834);border:1px solid #4A8FBC44;text-align:center}
+.sd .sdstats b{font:800 clamp(36px,5vw,52px)/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:4px}
+.sd .sdstats small{font:600 12px Manrope,sans-serif;color:var(--glow);display:block}
+.sd .sdstats span{font:500 14px Manrope,sans-serif;color:var(--mute)}
+.sd .ck{margin-top:32px;padding:24px;border-radius:24px;background:linear-gradient(140deg,#0E2C62,#0A1834);border:1px solid #4A8FBC44}
+.sd .ckh{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.sd .ckh h3{font-size:20px;font-weight:700}
+.sd .seg{display:flex;align-items:center;gap:12px}
+.sd .seg i{width:16px;height:16px;border-radius:50%;background:var(--acc);transition:transform .3s}
+.sd .seg button{padding:8px 16px;border-radius:999px;border:1px solid #ffffff2a;background:transparent;color:#C9D7EA;font:600 13px Manrope,sans-serif;cursor:pointer;transition:all .2s}
+.sd .seg button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+.sd .ring{margin:24px auto 0;width:260px;height:260px;position:relative}
+.sd .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sd .ring circle.track{fill:none;stroke:#ffffff12;stroke-width:10}
+.sd .ring circle.progress{fill:none;stroke:url(#timerGrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:879.65;stroke-dashoffset:879.65;transition:stroke-dashoffset .5s}
+.sd .num{text-align:center;margin-top:16px}
+.sd .num b{font:800 clamp(48px,8vw,80px)/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sd .num span{display:block;margin-top:8px;font:600 14px Manrope,sans-serif;color:var(--glow);letter-spacing:.1em;text-transform:uppercase}
+.sd .tl{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+.sd .tl li{display:flex;align-items:flex-start;gap:16px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid #ffffff1a;font:500 14px Manrope,sans-serif;color:var(--ink);position:relative}
+.sd .tl li time{margin-left:auto;font:600 12px Manrope,sans-serif;color:var(--glow);white-space:nowrap}
+.sd .ckf{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:24px;border-top:1px solid #ffffff1a;flex-wrap:wrap;gap:16px}
+.sd .ckf p{font:500 14px Manrope,sans-serif;color:var(--mute)}
+@media(max-width:900px){.sd .wrap{grid-template-columns:1fr}.sd .sdstats{grid-template-columns:1fr}}
+@media(max-width:600px){.sd .ring{width:200px;height:200px}}
 </style>
-<section class="band surgery-timer dark" id="surgery-timer">
+<section class="band sd dark" id="surgery">
   <div class="wrap">
     <div class="rv">
-      <div class="kick">Surgery-day clock</div>
-      <h2>From scan to design in <span class="grad">minutes</span>.</h2>
-      <p class="lead">Select the case type to see the expected design delivery window.</p>
-      <div class="timer-options" role="group" aria-label="Case type" id="caseType">
-        <button class="timer-btn" data-type="single" aria-pressed="true">Single arch — 30 min</button>
-        <button class="timer-btn" data-type="double" aria-pressed="false">Double arch — 45 min</button>
-      </div>
-      <div class="timer-display">
-        <div class="timer-circle" id="timerCircle">
-          <svg viewBox="-110 -110 220 220">
-            <defs>
-              <linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#4A8FBC"/>
-                <stop offset="1" stop-color="#5FD0E6"/>
-              </linearGradient>
-            </defs>
-            <circle class="track" r="100" cx="0" cy="0"/>
-            <circle class="progress" r="100" cx="0" cy="0" id="timerProgress"/>
-          </svg>
-        </div>
-        <div class="timer-value" id="timerValue">30:00</div>
-        <div class="timer-label">Design ready in</div>
-        <div class="timer-sub" id="timerSub">Upload now — ready by <span id="readyTime">--:--</span></div>
+      <div class="kick">See it for yourself</div>
+      <h2>Speed you can time. <b>Capacity you can <span class="grad">test.</span></b></h2>
+      <p class="lead">On surgery day the patient is in the chair and every minute counts. Upload the scans, a full-arch designer picks up your case, and the design comes back ready to print chairside.</p>
+      <div class="sdstats">
+        <div><b>30<small>min</small></b><span>Single-arch design</span></div>
+        <div><b>56<small>min</small></b><span>Double-arch design</span></div>
       </div>
     </div>
-    <div class="rv" aria-hidden="true">
-      <div class="pill"><i></i>Lab-to-lab only · Built for US dental laboratories</div>
-      <p class="sub">Upload at close of business. Wake up to approved designs.</p>
+    <div class="ck rv" aria-live="polite">
+      <div class="ckh"><h3>Surgery-day clock</h3>
+        <div class="seg" role="group" aria-label="Case type" id="seg"><i id="segK"></i><button data-m="30" aria-pressed="true">Single arch</button><button data-m="56" aria-pressed="false">Double arch</button></div></div>
+      <div class="ring"><svg viewBox="-150 -150 300 300" id="rsvg"></svg>
+        <div class="num"><b id="rN">30</b><span>minutes to your design</span></div></div>
+      <ol class="tl" id="tl">
+        <li data-at="0">Scans uploaded through the portal<time></time></li>
+        <li data-at=".06">Full-arch designer on your case<time></time></li>
+        <li data-at="1">Design back, ready to print chairside<time></time></li>
+      </ol>
+      <div class="ckf"><p id="ckNow"></p><button class="btn pri mag" id="ckGo">Start the clock</button></div>
     </div>
   </div>
 </section>
-
 
 .why .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:44px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -736,7 +740,7 @@ footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;displ
 <footer>
   <div class="wrap">
     <div><img src="assets/images/logo/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
-    <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#surgery-timer">Capacity</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
+    <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#surgery">Capacity</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
     <div id="footContact"><h4>Contact</h4></div>
   </div>
   <div class="huge" aria-hidden="true">Absolute Arches</div>
@@ -807,44 +811,84 @@ dsvg.addEventListener('pointermove',e=>{if(dd)setFrom(e)});dsvg.addEventListener
 // ===== central content layer =====
 
 // ===== surgery timer =====
-const caseBtns=$$('#caseType .timer-btn'), timerProgress=$('#timerProgress'), timerValue=$('#timerValue'), timerSub=$('#timerSub'), readyTimeEl=$('#readyTime');
-const caseDurations={single:30*60,double:45*60}; // seconds
-let currentCase='single', timerInterval=null, remaining=0;
+const seg=$('#seg'), segK=$('#segK'), segBtns=$$('#seg button'), rsvg=$('#rsvg'), rN=$('#rN'), ckNow=$('#ckNow'), ckGo=$('#ckGo'), tl=$('#tl');
+const durations={30:30*60,56:56*60}; // seconds
+let currentMode=30, timerInterval=null, remaining=0, running=false, startAt=0;
 
-const fmtTime=s=>{const m=Math.floor(s/60),sec=s%60;return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`};
+const fmtTime=s=>{const m=Math.floor(s/60),s2=s%60;return `${String(m).padStart(2,'0')}:${String(s2).padStart(2,'0')}`};
 const fmtClock=s=>{const d=new Date();d.setSeconds(d.getSeconds()+s);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-const circumference=2*Math.PI*100; // r=100
+const circumference=2*Math.PI*140; // r=140 for viewBox 300
 
-const updateTimerUI=()=>{
-  timerValue.textContent=fmtTime(remaining);
-  const p=1-remaining/caseDurations[currentCase];
-  timerProgress.style.strokeDashoffset=circumference*(1-p);
-  readyTimeEl.textContent=fmtClock(remaining);
+// Build ring SVG
+const buildRing=()=>{
+  rsvg.innerHTML=`<defs><linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A8FBC"/><stop offset="1" stop-color="#5FD0E6"/></linearGradient></defs>
+  <circle class="track" r="140" cx="0" cy="0"/>
+  <circle class="progress" r="140" cx="0" cy="0" id="ringProg"/>`;
+};
+buildRing();
+const ringProg=$('#ringProg');
+
+const fmtTime=s=>{const m=Math.floor(s/60),s2=s%60;return `${String(m).padStart(2,'0')}:${String(s2).padStart(2,'0')}`};
+const fmtClock=s=>{const d=new Date();d.setSeconds(d.getSeconds()+s);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+
+const updateUI=()=>{
+  rN.textContent=remaining>=60?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):String(remaining);
+  // rN.textContent=fmtTime(remaining); // alternative: show as mm:ss
+  const p=1-remaining/durations[currentMode];
+  ringProg.style.strokeDashoffset=circumference*(1-p);
+  // update timeline
+  $$('#tl li').forEach(li=>{
+    const at=parseFloat(li.dataset.at);
+    li.classList.toggle('on', at<=1-remaining/durations[currentMode]);
+    li.querySelector('time').textContent=fmtClock(durations[currentMode]*at);
+  });
 };
 
 const startTimer=()=>{
   if(timerInterval)clearInterval(timerInterval);
-  remaining=caseDurations[currentCase];
-  updateTimerUI();
+  running=true;
+  startAt=Date.now();
+  remaining=durations[currentMode];
+  ckNow.textContent='Running...';
+  updateUI();
   timerInterval=setInterval(()=>{
-    remaining--;
-    if(remaining<=0){clearInterval(timerInterval);remaining=0;updateTimerUI();return}
-    updateTimerUI();
+    remaining=Math.max(0, durations[currentMode] - Math.floor((Date.now()-startAt)/1000));
+    updateUI();
+    if(remaining<=0){clearInterval(timerInterval);running=false;ckNow.textContent='Design ready';ckGo.textContent='Start the clock';ckGo.disabled=false}
   },1000);
 };
 
-const switchCase=type=>{
-  if(type===currentCase)return;
-  currentCase=type;
-  caseBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===type));
-  startTimer();
+const pauseTimer=()=>{
+  if(timerInterval)clearInterval(timerInterval);
+  running=false;
+  ckNow.textContent='Paused';
+  ckGo.textContent='Resume';
+  ckGo.disabled=false;
 };
 
-caseBtns.forEach(b=>b.addEventListener('click',()=>switchCase(b.dataset.type)));
+const switchMode=mode=>{
+  if(mode===currentMode)return;
+  currentMode=mode;
+  if(timerInterval)clearInterval(timerInterval);
+  running=false;
+  remaining=durations[currentMode];
+  segK.style.transform=`translateX(${mode===30?0:'100%'})`;
+  segBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==String(mode)));
+  ckNow.textContent='Ready';
+  ckGo.textContent='Start the clock';
+  ckGo.disabled=false;
+  updateUI();
+};
 
-// Initialize
-startTimer();
+segBtns.forEach(b=>b.addEventListener('click',()=>switchMode(parseInt(b.dataset.m))));
+ckGo.addEventListener('click',()=>{
+  if(running)pauseTimer();
+  else startTimer();
+});
 
+// Initialize timeline times
+$$('#tl li').forEach(li=>{li.querySelector('time').textContent='--:--'});
+updateUI();
 
 // Edit this object to change services, process stages, metrics, quality,
 // partnership points, FAQs, form options and contact details. The renderers
@@ -980,7 +1024,7 @@ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.targ
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
 const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmp'));
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-['shift','services','surgery-timer','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
+['shift','services','surgery','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
 const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
 $('#footContact').innerHTML=`<h4>Contact</h4><p>${AA.contact.manufacturing}</p><p style="margin-top:10px">${AA.contact.office}</p><p style="margin-top:10px">${AA.contact.email} · ${AA.contact.phone}<br>${AA.contact.hours}</p>`;
 $('#yr').textContent=new Date().getFullYear();
