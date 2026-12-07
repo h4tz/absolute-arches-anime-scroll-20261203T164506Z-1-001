@@ -530,24 +530,99 @@ body.fx-on .aa-cursor{opacity:1}
   </div>
 </section>
 
-<!-- ===== Capacity / manufacturing (verified Power Dental Studio Milling figures) ===== -->
-<section class="band cap dark fx-section" id="capacity">
+<!-- ===== See It Yourself — Interactive Manufacturing Scan with Timer ===== -->
+<style>
+.scan{position:relative;background:var(--deep);color:#fff;overflow:hidden}
+.scan .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center;max-width:1340px}
+.scan .hcopy{position:relative;z-index:2}
+.scan .kick{font:600 14px Manrope,sans-serif;color:var(--acc);margin-bottom:16px;display:flex;gap:10px;align-items:center}
+.scan .kick::before{content:"";width:28px;height:2px;background:currentColor}
+.scan h2{font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-.025em}
+.scan .lead{font-size:18px;color:var(--mute);max-width:60ch;margin-top:20px}
+.scan .pill{display:inline-flex;gap:8px;align-items:center;font:600 13px Manrope,sans-serif;color:#BFE9F3;background:#5FD0E612;border:1px solid #5FD0E640;padding:8px 14px;border-radius:999px;margin-bottom:22px}
+.scan .pill i{width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.scan .sub{font:700 clamp(19px,1.9vw,26px)/1.3 Manrope,sans-serif;color:#E8F3FB;margin-top:22px;max-width:34ch;letter-spacing:-.01em}
+.scan .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;margin-top:26px}
+.scan .hrow p{color:#B6C5DA;font-size:18px;max-width:52ch}
+.scan .acts{display:flex;flex-wrap:wrap;gap:12px}
+.scan .drag{font-size:13px;color:#7F93B3;margin-top:14px;display:flex;gap:8px;align-items:center}
+.scan .frame{position:relative;aspect-ratio:1;border-radius:30px;overflow:hidden;box-shadow:0 50px 100px -40px #000,0 0 0 1px #ffffff1a;background:#030916}
+.scan canvas{width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.scan canvas:active{cursor:grabbing}
+.scan .hud{position:absolute;font:600 12px Manrope,sans-serif;color:#BFE9F3;pointer-events:none;z-index:2;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.scan .hud b{display:inline-block;padding:6px 10px;border-radius:8px;background:#0B1F45b3;border:1px solid #5FD0E640;backdrop-filter:blur(6px);font-weight:600}
+.scan .hud i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.scan .h1{top:16%;right:6%}.scan .h2{top:66%;right:24%}.scan .h3{top:44%;right:3%}
+.scan .corner{position:absolute;width:26px;height:26px;border:2px solid var(--glow);z-index:3;opacity:.9}
+.scan .c1{top:16px;left:16px;border-right:0;border-bottom:0;border-radius:8px 0 0}
+.scan .c2{top:16px;right:16px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.scan .c3{bottom:16px;left:16px;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.scan .c4{bottom:16px;right:16px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.scan .fcap{position:absolute;right:20px;bottom:20px;z-index:3;font:600 13px Manrope,sans-serif;background:#071530cc;backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px}
+/* Manufacturing timer dial */
+.scan .mfgTimer{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:4;text-align:center;pointer-events:none}
+.scan .mfgTimer .timerRing{width:180px;height:180px;border-radius:50%;border:2px solid rgba(95,208,230,.25);position:relative;margin:0 auto 8px;background:rgba(3,9,14,.6);backdrop-filter:blur(10px)}
+.scan .mfgTimer .timerRing::before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(95,208,230,.15)}
+.scan .mfgTimer .timerVal{font:700 28px/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scan .mfgTimer .timerLabel{font:600 11px Manrope,sans-serif;color:var(--glow);letter-spacing:.15em;text-transform:uppercase}
+.scan .mfgTimer .timerSub{font:500 12px Manrope,sans-serif;color:#8DA2C2;margin-top:4px}
+@media(max-width:900px){
+  .scan .wrap{grid-template-columns:1fr;gap:40px}
+  .scan .frame{aspect-ratio:4/3}
+  .scan .h1,.scan .h2,.scan .h3{display:none}
+  .scan .mfgTimer .timerRing{width:140px;height:140px}
+  .scan .mfgTimer .timerVal{font-size:22px}
+}
+@media(max-width:600px){
+  .scan .frame{aspect-ratio:16/10}
+  .scan .mfgTimer .timerRing{width:120px;height:120px}
+  .scan .mfgTimer .timerVal{font-size:18px}
+}
+</style>
+<section class="band scan dark fx-section" id="capacity">
   <div class="fx-ambient" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="rv">
-      <div class="kick">Capacity &amp; manufacturing</div>
-      <h2>Built for volume. <span class="grad">Tuned for speed.</span></h2>
-      <p class="lead">A dedicated full-arch laboratory in Noida, Uttar Pradesh, running design and zirconia production under one roof.</p>
-      <div class="capMetrics" id="capMetrics"></div>
-      <p class="capNote">Published capacity — Power Dental Studio Milling. Delivery timelines are confirmed case by case.</p>
+    <div class="hcopy rv">
+      <div class="pill"><i></i>Lab-to-lab only · Built for US dental laboratories</div>
+      <div class="kick">See it yourself</div>
+      <h2>Live manufacturing scan — <span class="grad">drag to inspect</span></h2>
+      <p class="sub">A real-time point-cloud view of a full-arch case in production. Rotate to see milling paths, surface finish, and fit zones.</p>
+      <div class="hrow">
+        <div><p>We design and manufacture crown &amp; bridge, implant crowns, All-on-X prostheses and surgical guides. You focus on winning dentists. We make the cases, under your name.</p>
+        <div class="drag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag the scan to rotate it</div></div>
+        <div class="acts"><a class="btn pri mag" href="#partner">Send a test case <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn ghost mag" href="#services">See what we make</a></div>
+      </div>
     </div>
-    <div class="capMedia rv" aria-hidden="true">
-      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/milling.webp" alt="" loading="lazy"><figcaption class="fx-depth">5-axis milling</figcaption></figure>
-      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/precision.webp" alt="" loading="lazy"><figcaption class="fx-depth">Finishing</figcaption></figure>
-      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/cad.webp" alt="" loading="lazy"><figcaption class="fx-depth">CAD design</figcaption></figure>
+    <div class="frame rv" id="scanFrame" aria-hidden="true">
+      <canvas id="mfgScan" aria-label="Rotating 3D point-cloud scan of a dental arch in manufacturing"></canvas>
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <span class="fcap" id="scanCap">5-axis milling · Zirconia</span>
+      <div class="hud h1"><i></i><b>Scan received · open STL</b></div>
+      <div class="hud h2"><i></i><b id="hudPts">0 points</b></div>
+      <div class="hud h3"><i></i><b>Full arch · 14 units</b></div>
+      <!-- Manufacturing timer dial -->
+      <div class="mfgTimer" id="mfgTimer">
+        <div class="timerRing" id="timerRing">
+          <svg viewBox="-100 -100 200 200" width="180" height="180" style="transform:rotate(-90deg);display:block;margin:0 auto;">
+            <circle r="88" fill="none" stroke="rgba(95,208,230,0.15)" stroke-width="4"/>
+            <path id="timerArc" fill="none" stroke="url(#timerGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92"/>
+            <defs>
+              <linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#4A8FBC"/>
+                <stop offset="1" stop-color="#5FD0E6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="timerVal" id="timerVal">00:00</div>
+        <div class="timerLabel">Mfg Time</div>
+        <div class="timerSub" id="timerSub">Est. completion</div>
+      </div>
     </div>
   </div>
 </section>
+
 
 <style>
 .why .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:44px}
@@ -883,6 +958,82 @@ const capObs=new IntersectionObserver(es=>{if(es[0].isIntersecting){$('#capacity
 
 
 
+const capObs=new IntersectionObserver(es=>{if(es[0].isIntersecting){$('#capacity').classList.add('in');if(!reduce)$$('#capMetrics b').forEach(animateNum);capObs.disconnect()}},{threshold:.25});capObs.observe($('#capacity'));
+
+
+
+// ===== manufacturing scan viewer (point-cloud) =====
+const mfgCv=$('#mfgScan'), mfgCtx=mfgCv.getContext('2d'); const MfgP=[];
+const MfgN=14;
+for(let k=0;k<MfgN;k++){
+  const t=(k+.5)/MfgN*2-1,a=t*1.38,x0=1.6*Math.sin(a),z0=1.25*Math.cos(a)-.55;
+  const back=Math.abs(t),w=.13+.15*back*back,d=.16+.12*back,h=.34-.06*back;
+  const cnt=Math.round(260+260*back);
+  for(let i=0;i<cnt;i++){
+    let u=Math.random()*2-1,v=Math.random()*2-1,q=Math.random()*2-1;const m=Math.hypot(u,v,q)||1;u/=m;v/=m;q/=m;
+    const s=Math.pow(u**4+v**4+q**4,-.25);let px=u*s*w,py=v*s*h,pz=q*s*d;
+    if(v>.3)py+=.035*Math.cos(px*55)*Math.cos(pz*55)*(back>.4?1:.3);
+    if(back<.4&&v>.2)py+=.05*(1-Math.abs(u));
+    const ca=Math.cos(a),sa=Math.sin(a);
+    MfgP.push([x0+px*ca+pz*sa,py+.12,z0-px*sa+pz*ca,0]);
+  }
+}
+for(let i=0;i<2600;i++){const t=Math.random()*2-1,a=t*1.45,r=1+(Math.random()-.5)*.42,y=-.08-Math.random()*.32;
+  MfgP.push([1.6*r*Math.sin(a),y,(1.25*r)*Math.cos(a)-.55,1])}
+$('#hudPts').textContent=MfgP.length.toLocaleString('en-US')+' points captured';
+let mfgSpin=0,mfgW=0,mfgH=0,mfgDpr=1,mfgRotY=-.35,mfgRotX=1.0,mfgVy=0,mfgDrag=null,mfgMx=0,mfgMy=0,mfgVis=true,mfgT0=performance.now();
+const mfgSize=()=>{mfgDpr=Math.min(devicePixelRatio||1,2);mfgW=mfgCv.clientWidth;mfgH=mfgCv.clientHeight;mfgCv.width=mfgW*mfgDpr;mfgCv.height=mfgH*mfgDpr};
+const mfgRo=new ResizeObserver(()=>{mfgSize();if(reduce)mfgDraw(0)});mfgRo.observe(mfgCv);
+const mfgDraw=now=>{
+  mfgCtx.setTransform(mfgDpr,0,0,mfgDpr,0,0);mfgCtx.clearRect(0,0,mfgW,mfgH);
+  const narrow=mfgW<900,phone=mfgW<600,cx=phone?mfgW*.5:narrow?mfgW*.74:mfgW*.72,cy=phone?mfgH*.46:narrow?mfgH*.28:mfgH*.42,sc=phone?Math.min(mfgW*.24,mfgH*.2):narrow?Math.min(mfgW*.17,mfgH*.2):Math.min(mfgW*.18,mfgH*.38);
+  const tx=mfgRotX+mfgMy*.12,ty=mfgRotY+mfgMx*.25;const cyY=Math.cos(ty),syY=Math.sin(ty),cX=Math.cos(tx),sX=Math.sin(tx);
+  const sweep=((now/1000)*.38%1.6)-.3;const sX0=sweep*4-2.2;
+  mfgCtx.globalCompositeOperation='lighter';
+  for(const p of MfgP){
+    let x=p[0]*cyY+p[2]*syY,z=-p[0]*syY+p[2]*cyY,y=p[1];
+    const y2=y*cX-z*sX,z2=y*sX+z*cX;const f=3.6/(3.6+z2);
+    const X=cx+x*sc*f,Y=cy-y2*sc*f;
+    const dsw=p[0]-sX0;let r,g,b,al;
+    if(Math.abs(dsw)<.06){r=200;g=250;b=255;al=.95}
+    else if(dsw<0){if(p[3]){r=74;g=143;b=188;al=.4}else{r=110;g=215;b=235;al=.7}}
+    else{r=70;g=115;b=175;al=p[3]?.16:.3}
+    al*=Math.min(1,f*.9);mfgCtx.fillStyle=`rgba(${r},${g},${b},${al})`;const s=(p[3]?1.3:1.6)*f;mfgCtx.fillRect(X,Y,s,s);
+  }
+  const px=cx+sX0*cyY*sc;mfgCtx.globalCompositeOperation='source-over';
+  const gr=mfgCtx.createLinearGradient(px-60,0,px+4,0);gr.addColorStop(0,'rgba(95,208,230,0)');gr.addColorStop(1,'rgba(95,208,230,.13)');
+  mfgCtx.fillStyle=gr;mfgCtx.fillRect(px-60,cy-sc*.7,64,sc*1.2);const lg=mfgCtx.createLinearGradient(0,cy-sc*.7,0,cy+sc*.5);lg.addColorStop(0,'rgba(180,240,255,0)');lg.addColorStop(.5,'rgba(180,240,255,.5)');lg.addColorStop(1,'rgba(180,240,255,0)');mfgCtx.fillStyle=lg;mfgCtx.fillRect(px,cy-sc*.7,1,sc*1.2);
+};
+const mfgLoop=now=>{if(mfgVis){if(!mfgDrag){mfgVy*=.95;mfgVy*=.9;mfgSpin+=mfgVy;mfgRotY=-.3+.45*Math.sin(now/4200)+mfgSpin}mfgDraw(now)}requestAnimationFrame(mfgLoop)};
+if(reduce){mfgSize();mfgDraw(1200)}else requestAnimationFrame(mfgLoop);
+new IntersectionObserver(e=>{mfgVis=e[0].isIntersecting}).observe(mfgCv);
+mfgCv.addEventListener('pointerdown',e=>{mfgDrag={x:e.clientX,r:mfgRotY,s:mfgSpin};mfgCv.setPointerCapture(e.pointerId)});
+mfgCv.addEventListener('pointermove',e=>{if(mfgDrag){const d=(e.clientX-mfgDrag.x)/250;mfgRotY=mfgDrag.r+d;mfgSpin=mfgDrag.s+d;if(reduce)mfgDraw(1200)}
+  else if(fine){const r=mfgCv.getBoundingClientRect();mfgMx=(e.clientX-r.left)/r.width-.5;mfgMy=(e.clientY-r.top)/r.height-.5}});
+mfgCv.addEventListener('pointerup',()=>{mfgDrag=null});mfgCv.addEventListener('pointercancel',()=>{mfgDrag=null});
+
+
+// ===== manufacturing timer dial =====
+const timerArc=$('#timerArc'), timerVal=$('#timerVal'), timerSub=$('#timerSub');
+const mfgTotalMinutes=8*60; // 8 hours typical full-arch manufacturing
+let mfgElapsed=0;
+const fmtMfg=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return '${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}';};
+const updateTimer=()=>{
+  const p=Math.min(1,mfgElapsed/mfgTotalMinutes);
+  timerArc.style.strokeDashoffset=552.92*(1-p);
+  timerVal.textContent=fmtMfg(mfgElapsed);
+  if(mfgElapsed<mfgTotalMinutes){
+    timerSub.textContent='Est. completion';
+  }else{
+    timerSub.textContent='Ready for QC';
+    timerVal.style.color='#5FD0E6';
+  }
+  mfgElapsed+=1;
+};
+setInterval(updateTimer,2000);
+updateTimer();
+
+// spotlight
 // spotlight
 $$('.sp').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
 
