@@ -1014,23 +1014,26 @@ mfgCv.addEventListener('pointerup',()=>{mfgDrag=null});mfgCv.addEventListener('p
 
 // ===== manufacturing timer dial =====
 const timerArc=$('#timerArc'), timerVal=$('#timerVal'), timerSub=$('#timerSub');
-const mfgTotalMinutes=8*60; // 8 hours typical full-arch manufacturing
-let mfgElapsed=0;
-const fmtMfg=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;};
-const updateTimer=()=>{
-  const p=Math.min(1,mfgElapsed/mfgTotalMinutes);
-  timerArc.style.strokeDashoffset=552.92*(1-p);
-  timerVal.textContent=fmtMfg(mfgElapsed);
-  if(mfgElapsed<mfgTotalMinutes){
-    timerSub.textContent='Est. completion';
-  }else{
-    timerSub.textContent='Ready for QC';
-    timerVal.style.color='#5FD0E6';
-  }
-  mfgElapsed+=1;
-};
-setInterval(updateTimer,2000);
-updateTimer();
+// Guard: timer elements may not exist if section not rendered
+if(timerArc && timerVal && timerSub){
+  const mfgTotalMinutes=8*60; // 8 hours typical full-arch manufacturing
+  let mfgElapsed=0;
+  const fmtMfg=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;};
+  const updateTimer=()=>{
+    const p=Math.min(1,mfgElapsed/mfgTotalMinutes);
+    timerArc.style.strokeDashoffset=552.92*(1-p);
+    timerVal.textContent=fmtMfg(mfgElapsed);
+    if(mfgElapsed<mfgTotalMinutes){
+      timerSub.textContent='Est. completion';
+    }else{
+      timerSub.textContent='Ready for QC';
+      timerVal.style.color='#5FD0E6';
+    }
+    mfgElapsed+=1;
+  };
+  setInterval(updateTimer,2000);
+  updateTimer();
+}
 
 // spotlight
 $$('.sp').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
