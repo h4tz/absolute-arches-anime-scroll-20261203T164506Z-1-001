@@ -962,7 +962,9 @@ const capObs=new IntersectionObserver(es=>{if(es[0].isIntersecting){$('#capacity
 
 
 // ===== manufacturing scan viewer (point-cloud) =====
-const mfgCv=$('#mfgScan'), mfgCtx=mfgCv.getContext('2d'); const MfgP=[];
+const mfgCv=$('#mfgScan');
+if(mfgCv){
+  const mfgCtx=mfgCv.getContext('2d'); const MfgP=[];
 const MfgN=14;
 for(let k=0;k<MfgN;k++){
   const t=(k+.5)/MfgN*2-1,a=t*1.38,x0=1.6*Math.sin(a),z0=1.25*Math.cos(a)-.55;
@@ -1010,6 +1012,7 @@ mfgCv.addEventListener('pointerdown',e=>{mfgDrag={x:e.clientX,r:mfgRotY,s:mfgSpi
 mfgCv.addEventListener('pointermove',e=>{if(mfgDrag){const d=(e.clientX-mfgDrag.x)/250;mfgRotY=mfgDrag.r+d;mfgSpin=mfgDrag.s+d;if(reduce)mfgDraw(1200)}
   else if(fine){const r=mfgCv.getBoundingClientRect();mfgMx=(e.clientX-r.left)/r.width-.5;mfgMy=(e.clientY-r.top)/r.height-.5}});
 mfgCv.addEventListener('pointerup',()=>{mfgDrag=null});mfgCv.addEventListener('pointercancel',()=>{mfgDrag=null});
+}
 
 
 // ===== manufacturing timer dial =====
