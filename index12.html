@@ -530,40 +530,39 @@ body.fx-on .aa-cursor{opacity:1}
   </div>
 </section>
 
-<!-- ===== Surgery Timer ===== -->
+<!-- ===== Surgery Day ===== -->
 <style>
-.sd{background:var(--deep);color:#fff}
-.sd .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
-.sd .kick{font:600 14px Manrope,sans-serif;color:var(--acc);margin-bottom:16px;display:flex;gap:10px;align-items:center}
-.sd .kick::before{content:"";width:28px;height:2px;background:currentColor}
-.sd h2{font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-.025em}
-.sd .lead{font-size:18px;color:var(--mute);max-width:60ch;margin-top:20px}
-.sd .sdstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
-.sd .sdstats div{padding:20px;border-radius:16px;background:linear-gradient(140deg,#0E2C62,#0A1834);border:1px solid #4A8FBC44;text-align:center}
-.sd .sdstats b{font:800 clamp(36px,5vw,52px)/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:4px}
-.sd .sdstats small{font:600 12px Manrope,sans-serif;color:var(--glow);display:block}
-.sd .sdstats span{font:500 14px Manrope,sans-serif;color:var(--mute)}
-.sd .ck{margin-top:32px;padding:24px;border-radius:24px;background:linear-gradient(140deg,#0E2C62,#0A1834);border:1px solid #4A8FBC44}
-.sd .ckh{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
-.sd .ckh h3{font-size:20px;font-weight:700}
-.sd .seg{display:flex;align-items:center;gap:12px}
-.sd .seg i{width:16px;height:16px;border-radius:50%;background:var(--acc);transition:transform .3s}
-.sd .seg button{padding:8px 16px;border-radius:999px;border:1px solid #ffffff2a;background:transparent;color:#C9D7EA;font:600 13px Manrope,sans-serif;cursor:pointer;transition:all .2s}
-.sd .seg button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
-.sd .ring{margin:24px auto 0;width:260px;height:260px;position:relative}
-.sd .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.sd .ring circle.track{fill:none;stroke:#ffffff12;stroke-width:10}
-.sd .ring circle.progress{fill:none;stroke:url(#timerGrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:879.65;stroke-dashoffset:879.65;transition:stroke-dashoffset .5s}
-.sd .num{text-align:center;margin-top:16px}
-.sd .num b{font:800 clamp(48px,8vw,80px)/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sd .num span{display:block;margin-top:8px;font:600 14px Manrope,sans-serif;color:var(--glow);letter-spacing:.1em;text-transform:uppercase}
-.sd .tl{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
-.sd .tl li{display:flex;align-items:flex-start;gap:16px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid #ffffff1a;font:500 14px Manrope,sans-serif;color:var(--ink);position:relative}
-.sd .tl li time{margin-left:auto;font:600 12px Manrope,sans-serif;color:var(--glow);white-space:nowrap}
-.sd .ckf{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:24px;border-top:1px solid #ffffff1a;flex-wrap:wrap;gap:16px}
-.sd .ckf p{font:500 14px Manrope,sans-serif;color:var(--mute)}
-@media(max-width:900px){.sd .wrap{grid-template-columns:1fr}.sd .sdstats{grid-template-columns:1fr}}
-@media(max-width:600px){.sd .ring{width:200px;height:200px}}
+.sd{background:radial-gradient(800px 500px at 85% 40%,#0E2C6299,transparent),linear-gradient(180deg,#030916,#06122A);border-top:1px solid #ffffff10}
+.sd .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(32px,6vw,88px);align-items:center}
+.sd h2{font-weight:400;letter-spacing:-.035em;font-size:clamp(32px,3.7vw,52px)}.sd h2 b{display:block;font-weight:800}
+.sdstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+.sdstats div{padding:18px 20px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff14}
+.sdstats b{font:800 clamp(36px,5vw,52px)/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:4px}
+.sdstats small{font:600 12px Manrope,sans-serif;color:var(--glow);display:block}
+.sdstats span{font:500 14px Manrope,sans-serif;color:var(--mute)}
+.ck{position:relative;background:linear-gradient(160deg,#0D1E3D,#081530);border:1px solid #4A8FBC33;border-radius:30px;padding:clamp(22px,3vw,36px);box-shadow:0 50px 100px -50px #000,inset 0 1px 0 #ffffff10;overflow:hidden}
+.ck::before{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-160px;background:radial-gradient(closest-side,#5FD0E622,transparent);pointer-events:none}
+.ckh{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;position:relative}
+.ckh h3{font-size:22px}
+.seg{position:relative;display:inline-flex;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:999px;padding:5px}
+.seg button{position:relative;z-index:1;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#9FB3CF;font:700 14px Manrope,sans-serif;cursor:pointer;transition:color .3s}
+.seg button[aria-pressed=true]{color:#fff}
+.seg i{position:absolute;top:5px;bottom:5px;border-radius:999px;background:linear-gradient(135deg,#1A6BAF,#4A8FBC 60%,#5FD0E6);box-shadow:0 6px 20px -6px #5FD0E6;transition:left .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1)}
+.ring{position:relative;width:min(300px,72vw);aspect-ratio:1;margin:26px auto 22px}
+.ring svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .num b{font:300 clamp(64px,9vw,92px)/1 Manrope,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ring .num span{color:#9FB3CF;font-size:14px;max-width:14ch;margin:8px auto 0;line-height:1.4}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:relative}
+.tl li{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:10px 0;color:#6F84A6;transition:color .4s}
+.tl li::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid #6F84A6;justify-self:center;transition:all .4s}
+.tl li.on{color:#E8EEF7}.tl li.on::before{background:var(--glow);border-color:var(--glow);box-shadow:0 0 12px var(--glow)}
+.tl li time{font:600 13px Manrope,sans-serif;color:#7CC0EA;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ckf{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:18px;border-top:1px dashed #ffffff22;flex-wrap:wrap;gap:16px}
+.ckf p{font-size:14px;color:#9FB3CF}.ckf p b{color:#fff}
+.ckf .btn{min-height:46px;padding:0 20px;font-size:14px}
+@media(max-width:900px){.sd .wrap{grid-template-columns:1fr}}
+@media(max-width:340px){.sdstats{grid-template-columns:1fr}}
 </style>
 <section class="band sd dark" id="surgery">
   <div class="wrap">
@@ -810,83 +809,31 @@ dsvg.addEventListener('pointermove',e=>{if(dd)setFrom(e)});dsvg.addEventListener
 
 // ===== central content layer =====
 
-// ===== surgery timer =====
-const seg=$('#seg'), segK=$('#segK'), segBtns=$$('#seg button'), rsvg=$('#rsvg'), rN=$('#rN'), ckNow=$('#ckNow'), ckGo=$('#ckGo'), tl=$('#tl');
-const durations={30:30*60,56:56*60}; // seconds
-let currentMode=30, timerInterval=null, remaining=0, running=false, startAt=0;
-
-const fmtTime=s=>{const m=Math.floor(s/60),s2=s%60;return `${String(m).padStart(2,'0')}:${String(s2).padStart(2,'0')}`};
-const fmtClock=s=>{const d=new Date();d.setSeconds(d.getSeconds()+s);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-const circumference=2*Math.PI*140; // r=140 for viewBox 300
-
-// Build ring SVG
-const buildRing=()=>{
-  rsvg.innerHTML=`<defs><linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A8FBC"/><stop offset="1" stop-color="#5FD0E6"/></linearGradient></defs>
-  <circle class="track" r="140" cx="0" cy="0"/>
-  <circle class="progress" r="140" cx="0" cy="0" id="ringProg"/>`;
-};
-buildRing();
-const ringProg=$('#ringProg');
-
-const updateUI=()=>{
-  rN.textContent=remaining>=60?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):String(remaining);
-  // rN.textContent=fmtTime(remaining); // alternative: show as mm:ss
-  const p=1-remaining/durations[currentMode];
-  ringProg.style.strokeDashoffset=circumference*(1-p);
-  // update timeline
-  $$('#tl li').forEach(li=>{
-    const at=parseFloat(li.dataset.at);
-    li.classList.toggle('on', at<=1-remaining/durations[currentMode]);
-    li.querySelector('time').textContent=fmtClock(durations[currentMode]*at);
-  });
-};
-
-const startTimer=()=>{
-  if(timerInterval)clearInterval(timerInterval);
-  running=true;
-  startAt=Date.now();
-  remaining=durations[currentMode];
-  ckNow.textContent='Running...';
-  updateUI();
-  timerInterval=setInterval(()=>{
-    remaining=Math.max(0, durations[currentMode] - Math.floor((Date.now()-startAt)/1000));
-    updateUI();
-    if(remaining<=0){clearInterval(timerInterval);running=false;ckNow.textContent='Design ready';ckGo.textContent='Start the clock';ckGo.disabled=false}
-  },1000);
-};
-
-const pauseTimer=()=>{
-  if(timerInterval)clearInterval(timerInterval);
-  running=false;
-  ckNow.textContent='Paused';
-  ckGo.textContent='Resume';
-  ckGo.disabled=false;
-};
-
-const switchMode=mode=>{
-  if(mode===currentMode)return;
-  currentMode=mode;
-  if(timerInterval)clearInterval(timerInterval);
-  running=false;
-  remaining=durations[currentMode];
-  segK.style.transform=`translateX(${mode===30?0:'100%'})`;
-  segBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==String(mode)));
-  ckNow.textContent='Ready';
-  ckGo.textContent='Start the clock';
-  ckGo.disabled=false;
-  updateUI();
-};
-
-segBtns.forEach(b=>b.addEventListener('click',()=>switchMode(parseInt(b.dataset.m))));
-ckGo.addEventListener('click',()=>{
-  if(running)pauseTimer();
-  else startTimer();
-});
-
-// Initialize timeline times
-$$('#tl li').forEach(li=>{li.querySelector('time').textContent='--:--'});
-updateUI();
-
+// ===== surgery-day clock =====
+{
+const rs=$('#rsvg'),RR=118,C=2*Math.PI*RR;let ticks='';
+for(let i=0;i<60;i++){const a=i/60*Math.PI*2,r1=i%5?132:128;ticks+=`<line x1="${r1*Math.cos(a)}" y1="${r1*Math.sin(a)}" x2="${138*Math.cos(a)}" y2="${138*Math.sin(a)}" stroke="#ffffff${i%5?'26':'55'}" stroke-width="${i%5?1:1.6}"/>`}
+rs.innerHTML=`<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A8FBC"/><stop offset="1" stop-color="#5FD0E6"/></linearGradient><filter id="rgl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>${ticks}
+<circle r="${RR}" fill="none" stroke="#ffffff10" stroke-width="12"/>
+<circle id="rGlow" r="${RR}" fill="none" stroke="#5FD0E6" stroke-width="14" stroke-linecap="round" filter="url(#rgl)" opacity=".55" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
+<circle id="rArc" r="${RR}" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>`;
+let mins=30,raf=0;
+const tf=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const paint=(p,showMin)=>{const off=C*(1-p*mins/60);$('#rArc').setAttribute('stroke-dashoffset',off);$('#rGlow').setAttribute('stroke-dashoffset',off);
+  $('#rN').textContent=showMin;$$('#tl li').forEach(li=>li.classList.toggle('on',p>=+li.dataset.at&&p>0))};
+const stamp=()=>{const now=new Date(),end=new Date(now.getTime()+mins*60000);const t=$$('#tl time');t[0].textContent=tf(now);t[1].textContent='';t[2].textContent=tf(end);
+  $('#ckNow').innerHTML=`Upload now and your design is back by <b>${tf(end)}</b>.`};
+const run=()=>{cancelAnimationFrame(raf);stamp();if(reduce){paint(1,mins);return}const t0=performance.now(),D=900+mins*45;
+  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);paint(e,Math.round(e*mins));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+const segK=()=>{const b=$('#seg button[aria-pressed=true]');$('#segK').style.left=b.offsetLeft+'px';$('#segK').style.width=b.offsetWidth+'px'};
+$$('#seg button').forEach(b=>b.addEventListener('click',()=>{$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));mins=+b.dataset.m;segK();run()}));
+new ResizeObserver(segK).observe($('#seg'));
+$('#ckGo').addEventListener('click',run);
+paint(1,mins);stamp();
+const sio=new IntersectionObserver(es=>{if(es[0].isIntersecting){sio.disconnect();run()}},{threshold:.45});sio.observe($('.ck'));
+setInterval(stamp,30000);
+}
+// ===== scroll-lit statement =====
 // Edit this object to change services, process stages, metrics, quality,
 // partnership points, FAQs, form options and contact details. The renderers
 // below build the markup, so content changes never require layout changes.
