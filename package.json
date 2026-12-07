@@ -1,0 +1,9 @@
+{
+  "name": "absolute-arches",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Absolute Arches static site with a Gmail-powered contact form",
+  "dependencies": {
+    "nodemailer": "^7.0.13"
+  }
+}
