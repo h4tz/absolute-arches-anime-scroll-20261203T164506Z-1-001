@@ -828,8 +828,6 @@ const buildRing=()=>{
 buildRing();
 const ringProg=$('#ringProg');
 
-const fmtClock=s=>{const d=new Date();d.setSeconds(d.getSeconds()+s);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-
 const updateUI=()=>{
   rN.textContent=remaining>=60?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):String(remaining);
   // rN.textContent=fmtTime(remaining); // alternative: show as mm:ss
