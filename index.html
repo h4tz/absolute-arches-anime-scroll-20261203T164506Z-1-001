@@ -67,7 +67,7 @@ p{margin:0}img{display:block;max-width:100%}
 .aa-story .progress-fill{height:2px;width:0;background:var(--cyan);box-shadow:0 0 10px rgba(103,216,238,.65);transform-origin:left}
 .aa-story .counter{font:11px "IBM Plex Mono",monospace;color:var(--bronze);white-space:nowrap}
 .aa-story .side-steps{position:absolute;z-index:10;right:5vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:13px}
-.aa-story .step-dot{width:5px;height:5px;border-radius:50%;background:rgba(237,234,226,.3);transition:all .35s}
+.aa-story .step-dot{width:5px;height:5px;border-radius:50%;background:rgba(237,234,226,.3);transition:all .35s;border:0;padding:0;cursor:pointer;appearance:none}
 .aa-story .step-dot.active{background:var(--cyan);box-shadow:0 0 12px var(--cyan);transform:scale(1.8)}
 @media(max-width:700px){
 .aa-story .story-pin{min-height:560px}
@@ -87,19 +87,231 @@ p{margin:0}img{display:block;max-width:100%}
 <script src="vendor/three.min.js"></script>
 <script src="vendor/STLLoader.js"></script>
 <script src="vendor/OrbitControls.js"></script>
+<style>
+/* ===== index12 upgrades — additive, scoped to new/enhanced components ===== */
+.aa-prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:120;background:linear-gradient(90deg,#1A6BAF,#5FD0E6);box-shadow:0 0 12px #5FD0E6aa;pointer-events:none;transition:width .08s linear}
+
+/* story: cut-out scene gets a class instead of inline styles, so it can be responsive */
+.aa-story .scene.cutout img{width:auto;height:min(451px,62vh);object-fit:contain;position:absolute;right:8vw;top:calc(50% - min(225.5px,31vh));filter:saturate(1) contrast(1)}
+.aa-story .scene.cutout .scene-content{left:8vw;right:min(520px,42vw);max-width:400px}
+@media(max-width:900px){
+ .aa-story .scene.cutout img{left:0;right:0;margin-inline:auto;width:auto;height:auto;max-width:68vw;max-height:34vh;top:8vh;object-fit:contain}
+ .aa-story .scene.cutout .scene-content{left:7vw;right:12vw;bottom:12%;top:auto;max-width:none}
+}
+
+/* services: selectable cards + detail panel */
+.bc{cursor:pointer;outline:none}
+.bc:focus-visible{box-shadow:inset 0 0 0 3px #5FD0E6,0 0 40px -12px #5FD0E6}
+.bc.sel{box-shadow:inset 0 0 0 2px #5FD0E6,0 0 46px -12px #5FD0E6aa}
+.svc-detail{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,34px);align-items:stretch;margin:0 0 26px;border:1px solid var(--line);border-radius:26px;background:var(--bg2);padding:clamp(18px,2.6vw,30px);position:relative;overflow:hidden}
+.svc-detail .sd-vis{position:relative;border-radius:18px;overflow:hidden;min-height:230px;background:#050b18}
+.svc-detail .sd-vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.svc-detail.swap .sd-vis img{opacity:0;transform:scale(1.04)}
+.svc-detail .sd-body{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.svc-detail .sd-tag{font:700 12px Manrope,sans-serif;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);border-radius:999px;padding:5px 11px;justify-self:start;align-self:flex-start}
+.svc-detail h3{font-size:clamp(24px,3vw,38px);letter-spacing:-.02em}
+.svc-detail .sd-desc{color:var(--mute);font-size:16px;max-width:54ch}
+.svc-detail .sd-list{display:flex;flex-wrap:wrap;gap:8px}
+.svc-detail .sd-list span{font:600 13px Manrope,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px}
+.svc-detail .sd-specs{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.svc-detail .sd-specs b{color:var(--ink);font-weight:600}
+.svc-detail .sd-hint{font:600 12px Manrope,sans-serif;color:var(--mute);margin-top:2px}
+@media(max-width:760px){.svc-detail{grid-template-columns:1fr}.svc-detail .sd-vis{min-height:170px}}
+
+/* capacity / manufacturing */
+.cap{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+.cap::before{content:"";position:absolute;width:900px;height:900px;right:-360px;top:-420px;background:radial-gradient(closest-side,#11538A66,transparent);pointer-events:none}
+.cap .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,80px);align-items:center}
+.cap .capMedia{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;min-height:440px}
+.cap .capMedia figure{margin:0;border-radius:20px;overflow:hidden;position:relative;background:#0A1834}
+.cap .capMedia img{width:100%;height:100%;object-fit:cover;transform:scale(1.1);transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.cap.in .capMedia img{transform:scale(1)}
+.cap .capMedia figure:nth-child(1){grid-row:span 2}
+.cap .capMedia figcaption{position:absolute;left:12px;bottom:12px;font:600 11px Manrope,sans-serif;color:#fff;background:#030916b3;backdrop-filter:blur(8px);border-radius:999px;padding:5px 10px}
+.cap .capMetrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.cap .m{border:1px solid #ffffff1a;border-radius:18px;padding:18px;background:#0A1834cc;position:relative;overflow:hidden}
+.cap .m b{display:block;font:800 clamp(26px,3.2vw,42px)/1 Manrope,sans-serif;letter-spacing:-.03em;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(14px);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.cap.in .m b{transform:none;opacity:1}
+.cap .m span{font-size:13px;color:#9FB3CF;display:block;margin-top:6px}
+.cap .m i{position:absolute;left:18px;right:18px;bottom:10px;height:2px;background:linear-gradient(90deg,#5FD0E6,#1A6BAF);transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.cap.in .m i{transform:scaleX(1)}
+.cap .capNote{font-size:12.5px;color:#6F84A6;margin-top:18px}
+@media(max-width:900px){.cap .wrap{grid-template-columns:1fr}.cap .capMedia{min-height:320px}}
+@media(max-width:520px){.cap .capMetrics{grid-template-columns:1fr}}
+
+/* partnership tabs */
+.pp{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(26px,5vw,60px);align-items:start}
+.pp-list{display:flex;flex-direction:column;gap:8px}
+.pp-tab{text-align:left;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;border:1px solid transparent;background:transparent;cursor:pointer;color:var(--ink);font:inherit;transition:background .25s,border-color .25s,transform .25s}
+.pp-tab:hover{background:var(--card)}
+.pp-tab .n{font:600 12px "IBM Plex Mono",monospace;color:var(--acc);letter-spacing:.08em}
+.pp-tab b{font:700 17px Manrope,sans-serif;display:block;letter-spacing:-.01em}
+.pp-tab small{font-size:13px;color:var(--mute);display:block;margin-top:3px}
+.pp-tab[aria-selected=true]{background:var(--card);border-color:var(--line);box-shadow:0 20px 40px -30px #000}
+.pp-tab[aria-selected=true] b{color:var(--acc)}
+.pp-panel{border-radius:26px;border:1px solid var(--line);background:var(--card);padding:clamp(24px,3.4vw,44px);min-height:330px;position:relative;overflow:hidden}
+.pp-panel::before{content:"";position:absolute;width:320px;height:320px;right:-120px;top:-140px;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 22%,transparent),transparent);pointer-events:none}
+.pp-panel .pp-num{font:600 12px "IBM Plex Mono",monospace;color:var(--acc);letter-spacing:.14em}
+.pp-panel h3{font-size:clamp(24px,3vw,36px);margin:12px 0 14px;letter-spacing:-.02em}
+.pp-panel p{color:var(--mute);font-size:17px;max-width:52ch}
+.pp-panel .pp-detail{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--mute);max-width:56ch}
+.pp-panel.swap .pp-num,.pp-panel.swap h3,.pp-panel.swap p,.pp-panel.swap .pp-detail{opacity:0;transform:translateY(8px)}
+.pp-panel .pp-num,.pp-panel h3,.pp-panel p,.pp-panel .pp-detail{transition:opacity .3s,transform .3s}
+@media(max-width:860px){.pp{grid-template-columns:1fr}.pp-panel{min-height:0}}
+
+/* quality inspection console */
+.qc{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:18px;margin-top:32px;align-items:start}
+.qc-list{display:grid;gap:8px}
+.qc-tab{display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:600 15px Manrope,sans-serif;color:var(--ink);transition:background .25s,border-color .25s,color .25s,transform .25s}
+.qc-tab:hover{transform:translateX(3px)}
+.qc-tab .qi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.qc-tab[aria-selected=true]{background:linear-gradient(135deg,#0E2C62,#11538A);color:#fff;border-color:transparent;box-shadow:0 18px 40px -26px #11538A}
+.qc-tab[aria-selected=true] .qi{background:#ffffff1f;color:#fff;border-color:#ffffff33}
+.qc-panel{border-radius:20px;border:1px solid var(--line);background:var(--card);padding:clamp(20px,2.6vw,30px);min-height:280px}
+.qc-panel h3{font-size:22px;letter-spacing:-.01em}
+.qc-panel p{color:var(--mute);margin-top:10px;font-size:15px;max-width:56ch}
+.qc-panel .qc-checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.qc-panel .qc-checks span{font:600 12px Manrope,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:5px 11px}
+.qc-stack{margin-top:20px;display:grid;gap:6px}
+.qc-stack div{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:10px;padding:9px 13px;font:600 12.5px Manrope,sans-serif;color:#fff}
+.qc-stack small{font:500 11px "IBM Plex Mono",monospace;opacity:.8}
+.qc-stack .l1{background:linear-gradient(90deg,#0E2C62,#11538A)}
+.qc-stack .l2{background:linear-gradient(90deg,#11538A,#1A6BAF)}
+.qc-stack .l3{background:linear-gradient(90deg,#1A6BAF,#4A8FBC)}
+.qc-stack .l4{background:linear-gradient(90deg,#4A8FBC,#5FD0E6)}
+.qc-panel.swap h3,.qc-panel.swap p,.qc-panel.swap .qc-checks{opacity:0;transform:translateY(8px)}
+.qc-panel h3,.qc-panel p,.qc-panel .qc-checks{transition:opacity .3s,transform .3s}
+@media(max-width:860px){.qc{grid-template-columns:1fr}}
+
+/* closing CTA + back to top */
+.fcta{position:relative;overflow:hidden;background:radial-gradient(720px 420px at 50% 0,#11538A55,transparent 70%),#02060F;color:#fff;text-align:center;padding:clamp(64px,9vw,120px) max(5vw,18px)}
+.fcta::before{content:"";position:absolute;inset:0;background:linear-gradient(#5FD0E608 1px,transparent 1px) 0 0/100% 52px,linear-gradient(90deg,#5FD0E608 1px,transparent 1px) 0 0/52px 100%;mask:radial-gradient(60% 70% at 50% 30%,#000,transparent);pointer-events:none}
+.fcta .kick{justify-content:center;color:#7CC0EA}
+.fcta h2{font-size:clamp(32px,5vw,64px);position:relative}
+.fcta p{color:#9FB3CF;max-width:52ch;margin:18px auto 28px;position:relative}
+.fcta .acts{justify-content:center;position:relative}
+.to-top{position:fixed;right:max(3vw,14px);bottom:max(3vw,18px);z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff26;background:#071530cc;color:#fff;backdrop-filter:blur(10px);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .3s,transform .3s,visibility .3s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{background:#11538A}
+
+/* footer wordmark reveal */
+footer .huge{opacity:0;transform:translateY(26px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+footer.in .huge{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+ footer .huge,.cap .m b,.cap .m i,.svc-detail .sd-vis img{opacity:1!important;transform:none!important}
+}
+</style>
+<style>
+/* ===== index12 · AAFX — global cursor-reactive & floating interaction system ===== */
+:root{
+ --fx-ease:cubic-bezier(.2,.8,.2,1);
+ --fx-dur:.45s;
+ --fx-glow:95,208,230;
+ --fx-tilt-low:2.5deg;--fx-tilt-mid:4.5deg;--fx-tilt-high:7deg;
+ --fx-lift-low:4px;--fx-lift-mid:8px;--fx-lift-high:14px;
+}
+/* cursor light field */
+.aa-cursor{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;
+ pointer-events:none;z-index:95;opacity:0;transition:opacity .5s var(--fx-ease);
+ background:radial-gradient(closest-side,rgba(var(--fx-glow),.16),rgba(var(--fx-glow),.05) 45%,transparent 70%);
+ mix-blend-mode:screen;will-change:transform;transform:translate3d(-999px,-999px,0)}
+body.fx-on .aa-cursor{opacity:1}
+.aa-cursor[data-state="cta"]{background:radial-gradient(closest-side,rgba(var(--fx-glow),.30),rgba(74,143,188,.10) 48%,transparent 72%)}
+.aa-cursor[data-state="media"]{background:radial-gradient(closest-side,rgba(142,195,232,.22),rgba(var(--fx-glow),.07) 50%,transparent 72%)}
+.aa-cursor[data-state="control"]{background:radial-gradient(closest-side,rgba(var(--fx-glow),.24),transparent 70%)}
+@media(pointer:coarse),(prefers-reduced-motion:reduce){.aa-cursor{display:none!important}}
+
+/* tilt + layered depth */
+.fx-tilt{transform-style:preserve-3d;transition:transform var(--fx-dur) var(--fx-ease);transform-origin:center}
+.fx-tilt.is-active{transition:none;will-change:transform}
+.fx-tilt>.fx-depth{transform:translateZ(26px);transition:transform var(--fx-dur) var(--fx-ease)}
+.fx-tilt[data-fx-strength="low"]{--fx-tilt:var(--fx-tilt-low);--fx-lift:var(--fx-lift-low)}
+.fx-tilt[data-fx-strength="mid"]{--fx-tilt:var(--fx-tilt-mid);--fx-lift:var(--fx-lift-mid)}
+.fx-tilt[data-fx-strength="high"]{--fx-tilt:var(--fx-tilt-high);--fx-lift:var(--fx-lift-high)}
+/* glare overlay */
+.fx-glare{position:relative;isolation:isolate}
+.fx-glare::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(420px circle at var(--fx-mx,50%) var(--fx-my,50%),rgba(142,195,232,.16),transparent 55%);
+ opacity:0;transition:opacity .4s var(--fx-ease)}
+.fx-glare:hover::after{opacity:1}
+@media(pointer:coarse){.fx-glare::after{display:none}}
+
+/* magnetic */
+.mag,.fx-magnet{will-change:transform}
+.mag.is-active,.fx-magnet.is-active{transition:none}
+.fx-magnet{transition:transform var(--fx-dur) var(--fx-ease)}
+
+/* floating content */
+@keyframes fxFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,calc(var(--fx-float,3px)*-1),0)}}
+.fx-float{animation:fxFloat var(--fx-float-dur,10s) var(--fx-ease) infinite;animation-delay:var(--fx-float-delay,0s)}
+@media(pointer:coarse){.fx-float{animation:none!important}}
+
+/* section atmosphere */
+.fx-section{position:relative}
+.fx-section>.wrap{position:relative;z-index:1}
+.fx-ambient{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx-ambient::before,.fx-ambient::after{content:"";position:absolute;border-radius:50%}
+.fx-ambient::before{width:70%;height:70%;left:calc(var(--fx-ax,50%) - 35%);top:calc(var(--fx-ay,40%) - 35%);
+ background:radial-gradient(closest-side,rgba(74,143,188,.10),transparent 70%);transition:left .5s var(--fx-ease),top .5s var(--fx-ease)}
+.fx-ambient::after{width:46%;height:46%;right:-8%;bottom:-12%;background:radial-gradient(closest-side,rgba(95,208,230,.07),transparent 70%);animation:fxDrift 28s ease-in-out infinite}
+@keyframes fxDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4%,-3%,0) scale(1.08)}}
+
+/* process timeline rail + stage labels */
+.aa-story .side-steps{isolation:isolate}
+.aa-story .side-steps::before{content:"";position:absolute;left:2px;top:0;bottom:0;width:1px;background:rgba(237,234,226,.16);z-index:-1}
+.aa-story .side-steps::after{content:"";position:absolute;left:1.5px;top:0;width:2px;height:calc(var(--aa-p,0) * 100%);background:linear-gradient(#5FD0E6,#005090);box-shadow:0 0 10px rgba(95,208,230,.55);border-radius:2px;z-index:-1;transition:height .35s linear}
+.aa-story .step-dot{position:relative}
+.aa-story .step-dot::after{content:attr(data-label);position:absolute;right:18px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;font:600 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#dbe6ef;background:rgba(7,21,48,.92);border:1px solid rgba(255,255,255,.14);padding:5px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.aa-story .step-dot:hover::after,.aa-story .step-dot:focus-visible::after{opacity:1;transform:translateY(-50%) translateX(0)}
+.aa-story .step-dot.active{animation:fxDot 2.2s ease-in-out infinite}
+@keyframes fxDot{0%,100%{box-shadow:0 0 0 0 rgba(95,208,230,.45)}50%{box-shadow:0 0 0 7px rgba(95,208,230,0)}}
+
+/* capacity metrics */
+.cap .m b{font-variant-numeric:tabular-nums}
+.cap .m{transition:border-color .3s,background .3s,box-shadow .3s}
+.cap .m:hover{border-color:rgba(95,208,230,.35);box-shadow:0 24px 50px -30px rgba(95,208,230,.5)}
+.cap .m:hover i{transform:scaleX(1);background:linear-gradient(90deg,#5FD0E6,#8EC3E8)}
+
+/* form premium treatment */
+#form input,#form select,#form textarea{transition:border-color .3s var(--fx-ease),box-shadow .35s var(--fx-ease),background .3s}
+#form input:focus,#form select:focus,#form textarea:focus{box-shadow:0 0 0 4px rgba(95,208,230,.16),0 0 22px rgba(95,208,230,.18)}
+#form label{transition:color .25s}
+#form label:focus-within{color:#fff}
+#form .bad{border-color:#ff7b7b!important;box-shadow:0 0 0 4px rgba(255,123,123,.12)!important;animation:fxShake .35s}
+@keyframes fxShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#form .chips span{transition:transform .25s var(--fx-ease),background .25s,border-color .25s,box-shadow .25s}
+#form .chips label:hover span{transform:translateY(-2px);border-color:rgba(95,208,230,.5)}
+#form .chips input:checked+span{box-shadow:0 8px 20px -10px rgba(95,208,230,.6)}
+#form:focus-within{box-shadow:0 50px 100px -50px #000,0 0 0 1px rgba(95,208,230,.18)}
+@keyframes fxDone{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#form.sent .done{display:block;animation:fxDone .6s var(--fx-ease) both}
+@keyframes fxOk{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#form.sent .done .ok{animation:fxOk .5s .1s var(--fx-ease) both}
+#form .done .ok svg path{stroke-dasharray:30;stroke-dashoffset:30}
+#form.sent .done .ok svg path{animation:fxCheck .6s .35s var(--fx-ease) forwards}
+@keyframes fxCheck{to{stroke-dashoffset:0}}
+
+@media(prefers-reduced-motion:reduce){
+ .fx-float,.fx-ambient::after,.aa-story .step-dot.active{animation:none!important}
+ .fx-tilt,.fx-tilt>.fx-depth,.fx-magnet,.mag{transition:none!important}
+ .fx-glare::after{display:none}
+ #form.sent .done,#form.sent .done .ok{animation:none!important}
+ #form.sent .done .ok svg path{stroke-dashoffset:0}
+}
+</style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
 
 <style>
 .pre{position:fixed;inset:0;z-index:200;background:var(--deep);display:grid;place-items:center;transition:opacity .7s,visibility .7s}
-.pre.gone{opacity:0;visibility:hidden}
+.pre.gone{opacity:0;visibility:hidden;pointer-events:none}
 .pre div{width:min(260px,60vw);text-align:center}
 .pre img{width:100%;opacity:0;animation:pin .9s .1s forwards}
 .pre i{display:block;height:2px;margin-top:22px;background:linear-gradient(90deg,transparent,#5FD0E6,transparent);transform:scaleX(0);animation:bar 1.1s .2s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes pin{to{opacity:1}}@keyframes bar{to{transform:scaleX(1)}}
 </style>
-<div class="pre" id="pre" aria-hidden="true"><div><img src="Absolute Arches Landing Page/logo-white.svg" alt=""><i></i></div></div>
+<div class="pre" id="pre" aria-hidden="true"><div><img src="assets/images/logo/logo-white.svg" alt=""><i></i></div></div>
 
 <style>
 .nav{position:fixed;inset:14px max(3vw,10px) auto;z-index:50;border-radius:20px;transition:background .4s,box-shadow .4s,transform .4s}
@@ -207,13 +419,8 @@ p{margin:0}img{display:block;max-width:100%}
  <div class="story">
   <div class="story-pin">
    <div class="orbit"></div>
-   <div class="scene" data-step="0"><img src="absolute-arches-anime-scroll/images-arches-lab/01-labscans.jpg" alt="Dental laboratory scan and digital capture"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">01</div><h2 class="scene-title">Lab scans</h2><div class="scene-kicker">Capture</div><p class="scene-desc">Your laboratory sends the case. We receive the digital scan and prepare the foundation for a precise restoration.</p><div class="scene-rule"></div></div><div class="tech-tag">01 / CASE INTAKE</div></div>
-   <div class="scene" data-step="1"><img src="absolute-arches-anime-scroll/images-arches-lab/02- digital scans.jpg" alt="Digital dental CAD design of a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">02</div><h2 class="scene-title">Digital design</h2><div class="scene-kicker">Plan</div><p class="scene-desc">The scan becomes a carefully planned digital restoration, shaped around the case requirements and intended outcome.</p><div class="scene-rule"></div></div><div class="tech-tag">02 / CAD DESIGN</div></div>
-   <div class="scene" data-step="2"><img src="absolute-arches-anime-scroll/images-arches-lab/03-milling.jpg" alt="Precision milling of a zirconia dental restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">03</div><h2 class="scene-title">Precision milling</h2><div class="scene-kicker">Manufacture</div><p class="scene-desc">Approved digital designs move into zirconia production, where controlled machining turns the design into a physical restoration.</p><div class="scene-rule"></div></div><div class="tech-tag">03 / ZIRCONIA PRODUCTION</div></div>
-   <div class="scene" data-step="3"><img src="absolute-arches-anime-scroll/images-arches-lab/04-precision.jpg" alt="Dental technician refining a full arch restoration"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">04</div><h2 class="scene-title">Human craft</h2><div class="scene-kicker">Refine</div><p class="scene-desc">Digital precision meets experienced hands. A technician refines the restoration with attention to finish and natural detail.</p><div class="scene-rule"></div></div><div class="tech-tag">04 / TECHNICIAN FINISHING</div></div>
-   <div class="scene" data-step="4"><img src="absolute-arches-anime-scroll/images-arches-lab/05- final_v2_rbg.png" alt="Completed full arch implant restoration" style="width:auto;height:451px;object-fit:contain;position:absolute;right:8vw;top:calc(50% - 225.5px);filter:saturate(1) contrast(1);"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content" style="left:8vw;right:520px;max-width:400px;"><div class="scene-number">05</div><h2 class="scene-title">Final quality</h2><div class="scene-kicker">Verify</div><p class="scene-desc">The completed restoration is reviewed and prepared for delivery back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">05 / FINAL REVIEW</div></div>
-   <div class="scene" data-step="5"><img src="absolute-arches-anime-scroll/images-arches-lab/06-brand.jpg" alt="Absolute Arches premium case presentation"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">06</div><h2 class="scene-title">Brand signature</h2><div class="scene-kicker">Partner</div><p class="scene-desc">A trusted partner in digital dental excellence. Your finished case is carefully prepared and shipped back to your laboratory.</p><div class="scene-rule"></div></div><div class="tech-tag">06 / READY FOR DELIVERY</div></div>
-   <div class="side-steps" aria-label="Journey progress"><span class="step-dot active"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+   <div id="aaScenes"></div>
+   <div class="side-steps" aria-label="Journey progress" id="aaDots"></div>
    <div class="hud"><span class="hud-label">THE AA PROCESS</span><div class="progress"><div class="progress-fill"></div></div><span class="counter">01 <span style="color:#7f898d">/ 06</span></span></div>
   </div>
  </div>
@@ -282,11 +489,9 @@ p{margin:0}img{display:block;max-width:100%}
   <div class="wrap">
     <div class="rv"><div class="kick">Our promise to every partner lab</div><h2>We stay behind your name. Always.</h2>
       <p class="lead">Your doctors are your business. Everything about how we work is built to protect that relationship.</p></div>
-    <div class="pgrid">
-      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Labs only</h3><p>We work only with labs. We never sell to, or contact, your dentists.</p></div>
-      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></div><h3>White-label by default</h3><p>Your name on the case, your box, your invoice.</p></div>
-      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div><h3>NDA before your first file</h3><p>Your doctor and patient data stays yours.</p></div>
-      <div class="sp rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div><h3>No lock-in</h3><p>Design only, or design plus manufacturing — chosen per case.</p></div>
+    <div class="pp rv">
+      <div class="pp-list" role="tablist" aria-label="How we work with partner labs" id="ppList"></div>
+      <div class="pp-panel fx-tilt fx-glare" id="ppPanel" role="tabpanel" aria-live="polite" data-fx-strength="low"></div>
     </div>
   </div>
 </section>
@@ -321,7 +526,27 @@ p{margin:0}img{display:block;max-width:100%}
       <div><div class="kick">Services</div><h2>Pick design only, or the finished restoration.</h2><p class="lead">Every product is available both ways. Choose per case.</p></div>
       <div class="tog" role="group" aria-label="Service mode" id="tog"><span class="knob" id="knob"></span><button id="mDesign" aria-pressed="false">Design only</button><button id="mMake" aria-pressed="true">Design + manufacture</button></div>
     </div>
+    <div class="svc-detail" id="svcDetail" aria-live="polite"></div>
     <div class="bento" id="bento"></div>
+  </div>
+</section>
+
+<!-- ===== Capacity / manufacturing (verified Power Dental Studio Milling figures) ===== -->
+<section class="band cap dark fx-section" id="capacity">
+  <div class="fx-ambient" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="rv">
+      <div class="kick">Capacity &amp; manufacturing</div>
+      <h2>Built for volume. <span class="grad">Tuned for speed.</span></h2>
+      <p class="lead">A dedicated full-arch laboratory in Noida, Uttar Pradesh, running design and zirconia production under one roof.</p>
+      <div class="capMetrics" id="capMetrics"></div>
+      <p class="capNote">Published capacity — Power Dental Studio Milling. Delivery timelines are confirmed case by case.</p>
+    </div>
+    <div class="capMedia rv" aria-hidden="true">
+      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/milling.webp" alt="" loading="lazy"><figcaption class="fx-depth">5-axis milling</figcaption></figure>
+      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/precision.webp" alt="" loading="lazy"><figcaption class="fx-depth">Finishing</figcaption></figure>
+      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/cad.webp" alt="" loading="lazy"><figcaption class="fx-depth">CAD design</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -376,18 +601,14 @@ p{margin:0}img{display:block;max-width:100%}
 </style>
 <section class="band qa" id="quality">
   <div class="wrap">
-    <div class="qimg rv" id="qimg"><img src="Absolute Arches Landing Page/img/precision.webp" alt="Technician finishing a full-arch prosthesis under magnification" loading="lazy"><span>Checked against your design</span></div>
+    <div class="qimg rv fx-tilt fx-glare" id="qimg" data-fx-strength="mid"><img src="assets/images/hero/precision.webp" alt="Technician finishing a full-arch prosthesis under magnification" loading="lazy"><span class="fx-depth">Checked against your design</span></div>
     <div class="rv">
       <div class="kick">Quality &amp; compliance</div><h2>Built to the standard your doctors expect from you.</h2>
       <p class="lead">Your reputation is on every case we make. We document materials, check fit against the design, and give you the paperwork your market requires.</p>
-      <div class="qgrid">
-        <div><small>Design review</small><p>Every arch is reviewed by a senior full-arch designer before approval.</p></div>
-        <div><small>FDA registration</small><p>Shared Noida facility is an FDA-registered establishment with listed devices.</p></div><!-- TODO: verify the FDA legal entity and registration cover Absolute Arches orders before launch -->
-        <div><small>Materials</small><p>Premium multilayer zirconia, genuine or validated titanium bases, and multi-unit components for major implant systems. Lots are traceable; certificates available on request.</p></div>
-        <div><small>Traceability</small><p>Material lot numbers recorded on every case.</p></div>
-        <div><small>Fit check</small><p>Every case checked against the approved design.</p></div>
-        <div><small>Remakes</small><p>One-year guarantee on completed cases from invoice date. Return the original case with model work for eligible adjustment, repair or remake at no charge. Interim prostheses carry a 30-day warranty. Excludes removal/reinsertion costs, prescription changes, and third-party alterations.</p></div>
-      </div>
+      <div class="qc" id="qc">
+        <div class="qc-list" role="tablist" aria-label="Quality checkpoints" id="qcList"></div>
+        <div class="qc-panel fx-float" id="qcPanel" role="tabpanel" aria-live="polite" style="--fx-float:3px;--fx-float-dur:12s"></div>
+      </div><!-- TODO: verify the FDA legal entity and registration cover Absolute Arches orders before launch -->
     </div>
   </div>
 </section>
@@ -432,12 +653,13 @@ fieldset{border:0;padding:0;margin:0}legend{font:600 14px Manrope,sans-serif;col
 .done p{color:#B6C5DA;margin:10px auto 0;max-width:46ch}
 @media(max-width:900px){.partner .wrap{grid-template-columns:1fr}}@media(max-width:560px){form{grid-template-columns:1fr}}
 </style>
-<section class="band partner dark" id="partner">
+<section class="band partner dark fx-section" id="partner">
+  <div class="fx-ambient" aria-hidden="true"></div>
   <div class="wrap">
     <div class="rv">
       <div class="kick">Become a partner lab</div><h2>Judge us on <span class="grad">a real case.</span></h2>
       <p class="lead">Tell us about your lab. We'll send partner pricing, sign an NDA, and set you up to send a test case.</p>
-      <div class="box"><img src="Absolute Arches Landing Page/img/brand.webp" alt="Absolute Arches branded case box holding two finished arches" loading="lazy"></div>
+      <div class="box fx-tilt fx-glare" data-fx-strength="low"><img src="assets/images/hero/brand.webp" alt="Absolute Arches branded case box holding two finished arches" loading="lazy"></div>
       <p class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FD0E6" stroke-width="2" style="flex:none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Labs only, please. We don't accept work from dental practices directly — that's how we protect our partners.</p>
     </div>
     <form id="form" novalidate class="rv">
@@ -466,15 +688,25 @@ footer a{color:#8DA2C2;text-decoration:none;display:block;padding:5px 0}footer a
 footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;display:block}
 @media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
 </style>
+<section class="fcta fx-section" aria-labelledby="fctaT">
+  <div class="fx-ambient" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="kick">Start a partnership</div>
+    <h2 id="fctaT">Send one case. Judge the rest.</h2>
+    <p>Tell us about your lab. We'll send partner pricing, sign an NDA, and set you up to send a test case.</p>
+    <div class="acts"><a class="btn pri mag" href="#partner">Send a test case <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn ghost mag" href="#services">Explore services</a></div>
+  </div>
+</section>
 <footer>
   <div class="wrap">
-    <div><img src="Absolute Arches Landing Page/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
-    <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
-    <div><h4>Contact</h4><p>Manufacturing facility — B-12, Sector 1, Noida, Uttar Pradesh 201301, India</p><p style="margin-top:10px">Office — 19A, 4th Floor, Sector 16A, Film City, Noida, Uttar Pradesh 201301, India</p><p style="margin-top:10px">info@powerdentalstudiomilling.com · +1 331 306 1545<br>Mon–Fri · 8:00am–5:00pm IST</p></div>
+    <div><img src="assets/images/logo/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
+    <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#capacity">Capacity</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
+    <div id="footContact"><h4>Contact</h4></div>
   </div>
   <div class="huge" aria-hidden="true">Absolute Arches</div>
   <div class="wrap bot">© <span id="yr"></span> Absolute Arches. Lab-to-lab only.</div>
 </footer>
+<button class="to-top" id="toTop" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
 <script>
 {
@@ -536,63 +768,167 @@ const setFrom=e=>{const r=dsvg.getBoundingClientRect();const x=e.clientX-r.left-
 dsvg.addEventListener('pointerdown',e=>{dd=true;dsvg.setPointerCapture(e.pointerId);setFrom(e)});
 dsvg.addEventListener('pointermove',e=>{if(dd)setFrom(e)});dsvg.addEventListener('pointerup',()=>dd=false);
 
-// ===== services bento =====
-const svc=[
- {tag:'Full arch',t:'All-on-X',img:'allonx',m:'Final monolithic zirconia full-arch prostheses, plus try-ins and prototypes.',d:'Full-arch prosthesis, try-in and prototype designs, delivered as files for your mill or printer.'},
- {tag:'Implant',t:'Implant crowns',img:'crowns',m:'Finished screw-retained crowns bonded to Ti-bases, plus custom abutments.',d:'Screw-retained crown and custom abutment designs, ready for in-house production.'},
- {tag:'Guided surgery',t:'Surgical guides',img:'guide',m:'Printed, sleeved surgical guides, made to the approved plan.',d:'Guide designs built to the approved plan, ready for you to print and sleeve.'},
- {tag:'Crown & bridge',t:'Crowns & bridges',img:'cad',m:'Finished monolithic and layered zirconia crowns and bridges, shaded to your Rx.',d:'Anatomic crown and bridge designs from your scans, returned as files ready for your own mill.'}];
-let mode='m';
-$('#bento').innerHTML=svc.map((s,i)=>`<article class="bc rv"><img src="Absolute Arches Landing Page/img/${s.img}.webp" alt="${s.t}" loading="lazy"><div class="b"><span class="tag">${s.tag}</span><h3>${s.t}</h3><p class="sw" data-i="${i}"></p><div class="t sw"></div></div></article>`).join('');
-const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=mode==='m'?svc[i].m:svc[i].d;c.querySelector('.t').innerHTML=mode==='m'?'Regional delivery timelines confirmed case by case':'Design file, overnight'})};fill();
+// ===== central content layer =====
+// Edit this object to change services, process stages, metrics, quality,
+// partnership points, FAQs, form options and contact details. The renderers
+// below build the markup, so content changes never require layout changes.
+const AA = {
+ contact: {
+  email:'info@powerdentalstudiomilling.com',
+  phone:'+1 331 306 1545',
+  hours:'Mon–Fri · 8:00am–5:00pm IST',
+  manufacturing:'Manufacturing facility — B-12, Sector 1, Noida, Uttar Pradesh 201301, India',
+  office:'Office — 19A, 4th Floor, Sector 16A, Film City, Noida, Uttar Pradesh 201301, India'
+ },
+ states:['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','Outside the US'],
+ formProducts:['Crowns & bridges','Implant crowns','All-on-X','Surgical guides'],
+ process:[
+  {n:'01',title:'Lab scans',kicker:'Capture',desc:`Your laboratory sends the case. We receive the digital scan and prepare the foundation for a precise restoration.`,img:'01-labscans.jpg',alt:'Dental laboratory scan and digital capture',tag:'01 / CASE INTAKE'},
+  {n:'02',title:'Digital design',kicker:'Plan',desc:`The scan becomes a carefully planned digital restoration, shaped around the case requirements and intended outcome.`,img:'02- digital scans.jpg',alt:'Digital dental CAD design of a full arch restoration',tag:'02 / CAD DESIGN'},
+  {n:'03',title:'Precision milling',kicker:'Manufacture',desc:`Approved digital designs move into zirconia production, where controlled machining turns the design into a physical restoration.`,img:'03-milling.jpg',alt:'Precision milling of a zirconia dental restoration',tag:'03 / ZIRCONIA PRODUCTION'},
+  {n:'04',title:'Human craft',kicker:'Refine',desc:`Digital precision meets experienced hands. A technician refines the restoration with attention to finish and natural detail.`,img:'04-precision.jpg',alt:'Dental technician refining a full arch restoration',tag:'04 / TECHNICIAN FINISHING'},
+  {n:'05',title:'Final quality',kicker:'Verify',desc:`The completed restoration is reviewed and prepared for delivery back to your laboratory.`,img:'05- final_v2_rbg.png',alt:'Completed full arch implant restoration',tag:'05 / FINAL REVIEW',cutout:true},
+  {n:'06',title:'Brand signature',kicker:'Partner',desc:`A trusted partner in digital dental excellence. Your finished case is carefully prepared and shipped back to your laboratory.`,img:'06-brand.jpg',alt:'Absolute Arches premium case presentation',tag:'06 / READY FOR DELIVERY'}
+ ],
+ services:[
+  {tag:'Full arch',title:'All-on-X',img:'allonx',design:`Full-arch prosthesis, try-in and prototype designs, delivered as files for your mill or printer.`,make:`Final monolithic zirconia full-arch prostheses, plus try-ins and prototypes.`,deliverables:['Prosthesis design','Try-in design','Prototype design'],specs:'Full-arch · monolithic zirconia'},
+  {tag:'Implant',title:'Implant crowns',img:'crowns',design:`Screw-retained crown and custom abutment designs, ready for in-house production.`,make:`Finished screw-retained crowns bonded to Ti-bases, plus custom abutments.`,deliverables:['Crown design','Custom abutment design'],specs:'Screw-retained · Ti-base'},
+  {tag:'Guided surgery',title:'Surgical guides',img:'guide',design:`Guide designs built to the approved plan, ready for you to print and sleeve.`,make:`Printed, sleeved surgical guides, made to the approved plan.`,deliverables:['Guide design','Sleeve plan'],specs:'Printed · sleeved'},
+  {tag:'Crown & bridge',title:'Crowns & bridges',img:'cad',design:`Anatomic crown and bridge designs from your scans, returned as files ready for your own mill.`,make:`Finished monolithic and layered zirconia crowns and bridges, shaded to your Rx.`,deliverables:['Crown design','Bridge design'],specs:'Monolithic / layered zirconia'}
+ ],
+ metrics:[
+  {value:'60–80',label:'Surgery-day cases designed per day'},
+  {value:'1,200–1,400',label:'Full-arch cases per month'},
+  {value:'1,000–1,200',label:'Zirconia arches milled per month'},
+  {value:'100+',label:'Designers, technicians & support staff'}
+ ],
+ promises:[
+  {title:'Labs only',short:'No direct-to-clinic channel',body:`We work only with labs. We never sell to, or contact, your dentists.`,detail:`No direct-to-clinic channel and no competing outreach. Your doctor relationships stay yours.`},
+  {title:'White-label by default',short:'Your name on the case',body:`Your name on the case, your box, your invoice.`,detail:`Cases ship under your brand. Your doctors never see ours unless you choose to introduce us.`},
+  {title:'NDA before your first file',short:'Your data stays yours',body:`Your doctor and patient data stays yours.`,detail:`We sign an NDA before your first file. Patient files are stored and transferred securely.`},
+  {title:'No lock-in',short:'Design only or full production',body:`Design only, or design plus manufacturing — chosen per case.`,detail:`Use us for overflow in busy months or as your full back office all year round. No minimum volume.`}
+ ],
+ quality:[
+  {title:'Design review',summary:`Every arch is reviewed by a senior full-arch designer before approval.`,detail:`Design intent, occlusion and anatomy are checked before the case is released to production.`,checks:['Senior designer','Occlusion','Anatomy']},
+  {title:'FDA registration',summary:`Shared Noida facility is an FDA-registered establishment with listed devices.`,detail:`Regulatory status belongs to the shared manufacturing facility. Ask us for current documentation before launch.`,checks:['Shared facility','Listed devices']},
+  {title:'Materials',summary:`Premium multilayer zirconia, genuine or validated titanium bases, and multi-unit components for major implant systems.`,detail:`Material lots are traceable, with certificates available on request.`,checks:['Multilayer zirconia','Validated Ti-bases','Multi-unit components']},
+  {title:'Traceability',summary:`Material lot numbers recorded on every case.`,detail:`Every case carries lot-level material records for auditability.`,checks:['Lot records','Case file']},
+  {title:'Fit check',summary:`Every case checked against the approved design.`,detail:`Implant-position verification before final milling, then a fit check on the verified model after sintering.`,checks:['Implant position','Post-sinter fit']},
+  {title:'Remakes',summary:`One-year guarantee on completed cases from invoice date.`,detail:`Return the original case with model work for eligible adjustment, repair or remake at no charge. Interim prostheses carry a 30-day warranty. Excludes removal/reinsertion costs, prescription changes, and third-party alterations.`,checks:['1-year guarantee','30-day interim','Exclusions apply']}
+ ],
+ faqs:[
+  {q:'Will you ever contact my dentists?',a:`No. We work only with labs. We never sell to, or contact, your dentists, and we don't accept work from dental practices directly.`},
+  {q:'Whose name goes on the case?',a:`Yours. We are white-label by default: your name on the case, your box, your invoice.`},
+  {q:'Which scanners do you accept files from?',a:`Any intraoral or desktop scanner that exports open STL files. Upload through our portal or a shared folder.`},
+  {q:'Can I approve designs before anything is made?',a:`Yes. You get a design preview to check, adjust or share with your doctor before anything is milled or printed.`},
+  {q:'Do I have to send every case to you?',a:`No. Choose design only or design plus manufacturing per case, with no lock-in. Use us for overflow or as your full back office.`},
+  {q:'How is our data protected?',a:`We sign an NDA before your first file. Your doctor and patient data stays yours.`}
+ ]
+};
+window.AA=AA;
+
+// ===== process story (rendered before the anime timeline initialises) =====
+$('#aaScenes').innerHTML=AA.process.map((s,i)=>`<div class="scene${s.cutout?' cutout':''}" data-step="${i}"><img src="assets/images/arches-lab/${s.img}" alt="${s.alt}"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">${s.n}</div><h2 class="scene-title">${s.title}</h2><div class="scene-kicker">${s.kicker}</div><p class="scene-desc">${s.desc}</p><div class="scene-rule"></div></div><div class="tech-tag">${s.tag}</div></div>`).join('');
+$('#aaDots').innerHTML=AA.process.map((s,i)=>`<button class="step-dot${i===0?' active':''}" type="button" aria-label="Go to stage ${i+1}: ${s.title}" data-label="${s.title}" data-step="${i}"></button>`).join('');
+$$('#aaDots .step-dot').forEach(d=>d.addEventListener('click',()=>{const story=document.querySelector('.aa-story .story');const top=story.getBoundingClientRect().top+scrollY;const total=story.offsetHeight-innerHeight;scrollTo({top:top+total*(+d.dataset.step/AA.process.length)+2,behavior:reduce?'auto':'smooth'})}));
+
+// ===== services explorer =====
+let mode='m',sel=0;
+const svc=AA.services;
+const svcDesc=s=>mode==='m'?s.make:s.design;
+const renderDetail=()=>{const s=svc[sel];$('#svcDetail').innerHTML=`<div class="sd-vis fx-tilt fx-glare" data-fx-strength="high"><img src="assets/images/hero/${s.img}.webp" alt="${s.title}"></div><div class="sd-body"><span class="sd-tag fx-float" style="--fx-float:3px;--fx-float-dur:9s">${s.tag}</span><h3>${s.title}</h3><p class="sd-desc">${svcDesc(s)}</p><div class="sd-list">${s.deliverables.map(d=>`<span>${d}</span>`).join('')}</div><div class="sd-specs"><div><b>Mode</b> — ${mode==='m'?'Design + manufacture':'Design only'}</div><div><b>Profile</b> — ${s.specs}</div></div><div class="sd-hint">Select another card to compare services.</div></div>`};
+const selectSvc=i=>{if(i===sel)return;sel=i;const d=$('#svcDetail');d.classList.add('swap');$$('#bento .bc').forEach((c,j)=>{c.classList.toggle('sel',j===sel);c.setAttribute('aria-pressed',j===sel)});setTimeout(()=>{renderDetail();d.classList.remove('swap')},170)};
+$('#bento').innerHTML=svc.map((s,i)=>`<article class="bc rv fx-tilt${i===0?' sel':''}" data-fx-strength="low" data-i="${i}" role="button" tabindex="0" aria-pressed="${i===0}"><img src="assets/images/hero/${s.img}.webp" alt="${s.title}" loading="lazy"><div class="b fx-depth"><span class="tag">${s.tag}</span><h3>${s.title}</h3><p class="sw" data-i="${i}"></p><div class="t sw"></div></div></article>`).join('');
+const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=svcDesc(svc[i]);c.querySelector('.t').innerHTML=mode==='m'?'Regional delivery timelines confirmed case by case':'Design file, overnight'})};fill();renderDetail();
+$$('#bento .bc').forEach(c=>{c.addEventListener('click',()=>selectSvc(+c.dataset.i));c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectSvc(+c.dataset.i)}})});
 const knob=()=>{const b=$(mode==='m'?'#mMake':'#mDesign');$('#knob').style.left=b.offsetLeft+'px';$('#knob').style.width=b.offsetWidth+'px'};
 const setMode=m=>{if(m===mode)return;mode=m;$('#mDesign').setAttribute('aria-pressed',m==='d');$('#mMake').setAttribute('aria-pressed',m==='m');knob();
-  $$('.sw').forEach(e=>e.classList.add('fade'));setTimeout(()=>{fill();$$('.sw').forEach(e=>e.classList.remove('fade'))},260)};
+  $$('.sw').forEach(e=>e.classList.add('fade'));setTimeout(()=>{fill();renderDetail();$$('.sw').forEach(e=>e.classList.remove('fade'))},260)};
 $('#mDesign').addEventListener('click',()=>setMode('d'));$('#mMake').addEventListener('click',()=>setMode('m'));
 const kro=new ResizeObserver(knob);kro.observe($('#tog'));
-if(fine&&!reduce)$$('.bc').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(1000px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
+// card tilt is handled by AAFX (data-fx / .fx-tilt) at the end of the document
+
+// ===== partnership tabs =====
+let pSel=0;
+const renderPromise=()=>{const p=AA.promises[pSel];$('#ppPanel').innerHTML=`<div class="pp-num">0${pSel+1} / 0${AA.promises.length}</div><h3>${p.title}</h3><p>${p.body}</p><div class="pp-detail">${p.detail}</div>`;$$('#ppList .pp-tab').forEach((b,i)=>{b.setAttribute('aria-selected',i===pSel);b.tabIndex=i===pSel?0:-1})};
+$('#ppList').innerHTML=AA.promises.map((p,i)=>`<button class="pp-tab" role="tab" aria-selected="${i===0}" data-i="${i}" tabindex="${i===0?0:-1}"><span class="n">0${i+1}</span><span><b>${p.title}</b><small>${p.short}</small></span></button>`).join('');
+const selectPromise=i=>{if(i===pSel)return;pSel=i;const p=$('#ppPanel');p.classList.add('swap');setTimeout(()=>{renderPromise();p.classList.remove('swap')},160)};
+$$('#ppList .pp-tab').forEach(b=>{b.addEventListener('click',()=>selectPromise(+b.dataset.i));b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();const n=(+b.dataset.i+1)%AA.promises.length;selectPromise(n);$(`#ppList .pp-tab[data-i="${n}"]`).focus()}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();const n=(+b.dataset.i-1+AA.promises.length)%AA.promises.length;selectPromise(n);$(`#ppList .pp-tab[data-i="${n}"]`).focus()}})});
+renderPromise();
+
+// ===== quality console =====
+let qSel=0;
+const renderQuality=()=>{const q=AA.quality[qSel];$('#qcPanel').innerHTML=`<h3>${q.title}</h3><p>${q.summary}</p><p style="margin-top:8px">${q.detail}</p><div class="qc-checks">${q.checks.map(c=>`<span>${c}</span>`).join('')}</div><div class="qc-stack" aria-hidden="true"><div class="l1">Multilayer zirconia<small>body</small></div><div class="l2">Validated Ti-base<small>interface</small></div><div class="l3">Finish &amp; shade<small>aesthetics</small></div><div class="l4">Verification<small>fit check</small></div></div>`;$$('#qcList .qc-tab').forEach((b,i)=>{b.setAttribute('aria-selected',i===qSel);b.tabIndex=i===qSel?0:-1})};
+$('#qcList').innerHTML=AA.quality.map((q,i)=>`<button class="qc-tab" role="tab" aria-selected="${i===0}" data-i="${i}" tabindex="${i===0?0:-1}"><span class="qi">${String(i+1).padStart(2,'0')}</span><span>${q.title}</span></button>`).join('');
+const selectQuality=i=>{if(i===qSel)return;qSel=i;const p=$('#qcPanel');p.classList.add('swap');setTimeout(()=>{renderQuality();p.classList.remove('swap')},160)};
+$$('#qcList .qc-tab').forEach(b=>{b.addEventListener('click',()=>selectQuality(+b.dataset.i));b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();const n=(+b.dataset.i+1)%AA.quality.length;selectQuality(n);$(`#qcList .qc-tab[data-i="${n}"]`).focus()}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();const n=(+b.dataset.i-1+AA.quality.length)%AA.quality.length;selectQuality(n);$(`#qcList .qc-tab[data-i="${n}"]`).focus()}})});
+renderQuality();
+
+// ===== capacity metrics =====
+$('#capMetrics').innerHTML=AA.metrics.map((m,i)=>`<div class="m fx-float" style="--fx-float:3px;--fx-float-dur:${10+i}s;--fx-float-delay:${(i*.6).toFixed(1)}s"><b>${m.value}</b><span>${m.label}</span><i></i></div>`).join('');
+const animateNum=el=>{
+ const raw=el.textContent,tokens=[...raw.matchAll(/\d[\d,]*/g)];
+ if(!tokens.length)return;
+ const targets=tokens.map(t=>parseInt(t[0].replace(/,/g,''),10)),start=performance.now(),dur=1100;
+ const tick=now=>{
+  const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3);let out=raw,off=0;
+  tokens.forEach((t,k)=>{
+   const orig=t[0],val=Math.round(targets[k]*e),rep=orig.includes(',')?val.toLocaleString('en-US'):String(val),idx=t.index+off;
+   out=out.slice(0,idx)+rep+out.slice(idx+orig.length);off+=rep.length-orig.length;
+  });
+  el.textContent=out;
+  if(p<1)requestAnimationFrame(tick);else el.textContent=raw;
+ };
+ requestAnimationFrame(tick);
+};
+const capObs=new IntersectionObserver(es=>{if(es[0].isIntersecting){$('#capacity').classList.add('in');if(!reduce)$$('#capMetrics b').forEach(animateNum);capObs.disconnect()}},{threshold:.25});capObs.observe($('#capacity'));
+
+
 
 // spotlight
 $$('.sp').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
 
-// magnetic buttons
-if(fine&&!reduce)$$('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
+// magnetic buttons are handled by AAFX (.mag / .fx-magnet) at the end of the document
 
 // quality parallax
 const qimg=$('#qimg img');if(!reduce)addEventListener('scroll',()=>{const r=$('#qimg').getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){qimg.style.transform=`translateY(${(r.top/innerHeight-.5)*-50-30}px)`}},{passive:true});
 
 // faq
-const faqs=[
- ['Will you ever contact my dentists?','No. We work only with labs. We never sell to, or contact, your dentists, and we don\'t accept work from dental practices directly.'],
- ['Whose name goes on the case?','Yours. We are white-label by default: your name on the case, your box, your invoice.'],
- ['Which scanners do you accept files from?','Any intraoral or desktop scanner that exports open STL files. Upload through our portal or a shared folder.'],
- ['Can I approve designs before anything is made?','Yes. You get a design preview to check, adjust or share with your doctor before anything is milled or printed.'],
- ['Do I have to send every case to you?','No. Choose design only or design plus manufacturing per case, with no lock-in. Use us for overflow or as your full back office.'],
- ['How is our data protected?','We sign an NDA before your first file. Your doctor and patient data stays yours.']];
-$('#faqs').innerHTML=faqs.map((f,i)=>`<details${i===0?' open':''}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+$('#faqs').innerHTML=AA.faqs.map((f,i)=>`<details${i===0?' open':''}><summary>${f.q}</summary><p>${f.a}</p></details>`).join('');
 
 // form
-const states=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','Outside the US'];
-$('#f-state').insertAdjacentHTML('beforeend',states.map(s=>`<option>${s}</option>`).join(''));
-$('#chips').innerHTML=['Crowns & bridges','Implant crowns','All-on-X','Surgical guides'].map((p,i)=>`<label><input type="checkbox" id="p${i}" value="${p}"><span>${p}</span></label>`).join('');
+$('#f-state').insertAdjacentHTML('beforeend',AA.states.map(s=>`<option>${s}</option>`).join(''));
+$('#chips').innerHTML=AA.formProducts.map((p,i)=>`<label><input type="checkbox" id="p${i}" value="${p}"><span>${p}</span></label>`).join('');
 const KEY='aa-partner-draft',fields=['f-lab','f-name','f-email','f-state','f-units','f-need','f-msg'];
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');fields.forEach(f=>{if(d[f])$('#'+f).value=d[f]})}catch(e){}
 const form=$('#form');
-form.addEventListener('input',e=>{e.target.classList.remove('bad');try{const d={};fields.forEach(f=>d[f]=$('#'+f).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}});
-form.addEventListener('submit',e=>{e.preventDefault();let bad=0;
- ['f-lab','f-name','f-state'].forEach(f=>{if(!$('#'+f).value.trim()){$('#'+f).classList.add('bad');bad++}});
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f-email').value)){$('#f-email').classList.add('bad');bad++}
- if(bad){$('#err').textContent='Please complete the highlighted fields.';return}
- if(!$('#f-only').checked){$('#err').textContent='Please confirm you are a dental laboratory — we work with labs only.';return}
+const mark=(el,bad)=>{el.classList.toggle('bad',bad);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')};
+form.addEventListener('input',e=>{if(e.target.matches('input,select,textarea')){e.target.classList.remove('bad');e.target.removeAttribute('aria-invalid')}try{const d={};fields.forEach(f=>d[f]=$('#'+f).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}});
+form.addEventListener('submit',e=>{e.preventDefault();let first=null;
+ const need=f=>{const el=$('#'+f);const bad=!el.value.trim();mark(el,bad);if(bad&&!first)first=el};
+ ['f-lab','f-name','f-state'].forEach(need);
+ const em=$('#f-email');const emBad=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value);mark(em,emBad);if(emBad&&!first)first=em;
+ if(first){$('#err').textContent='Please complete the highlighted fields.';first.focus();return}
+ if(!$('#f-only').checked){$('#err').textContent='Please confirm you are a dental laboratory — we work with labs only.';$('#f-only').focus();return}
  $('#err').textContent='';$('#doneT').textContent='Thanks, '+$('#f-name').value.trim().split(' ')[0]+' — request ready';form.classList.add('sent')});
+
+// scroll progress + back to top
+const prog=document.createElement('div');prog.className='aa-prog';document.body.appendChild(prog);
+const toTop=$('#toTop');
+const paintScroll=()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;prog.style.width=(max>0?Math.min(100,Math.max(0,scrollY/max*100)):0)+'%';toTop.classList.toggle('show',scrollY>innerHeight*.8)};
+addEventListener('scroll',paintScroll,{passive:true});addEventListener('resize',paintScroll);paintScroll();
+toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
 
 // reveals
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
 const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmp'));
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-['shift','services','how','why','quality'].forEach(id=>nio.observe(document.getElementById(id)));
+['shift','services','capacity','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
+const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
+$('#footContact').innerHTML=`<h4>Contact</h4><p>${AA.contact.manufacturing}</p><p style="margin-top:10px">${AA.contact.office}</p><p style="margin-top:10px">${AA.contact.email} · ${AA.contact.phone}<br>${AA.contact.hours}</p>`;
 $('#yr').textContent=new Date().getFullYear();
+
 }
 </script>
 
@@ -633,6 +969,7 @@ $('#yr').textContent=new Date().getFullYear();
   if(!reduced) timeline.seek(p*duration);
   const step=Math.min(5,Math.floor(p*6));
   fill.style.width=(p*100)+'%';
+  root.style.setProperty('--aa-p',p.toFixed(4));
   if(step!==lastStep){dots.forEach((d,i)=>d.classList.toggle('active',i===step));counter.innerHTML=String(step+1).padStart(2,'0')+' <span style="color:#7f898d">/ 06</span>';lastStep=step;}
   ticking=false;
  }
@@ -1454,6 +1791,111 @@ $('#yr').textContent=new Date().getFullYear();
    };
    requestAnimationFrame(loop);
   })();
+})();
+</script>
+<script>
+/* ===== AAFX — global cursor-reactive & floating interaction system ===== */
+/* Desktop + fine pointer + motion allowed only. One pointer listener, one RAF
+   loop, cached rects, idle stop. Transforms/opacity only; no layout writes. */
+(() => {
+ const fine=matchMedia('(pointer:fine)'), reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ if(!fine.matches||reduce.matches) return;
+ const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+
+ const cursor=document.createElement('div');
+ cursor.className='aa-cursor';cursor.setAttribute('aria-hidden','true');
+ document.body.appendChild(cursor);document.body.classList.add('fx-on');
+
+ let tx=innerWidth/2,ty=innerHeight/2,cx=-999,cy=-999,raf=0,primed=false;
+ let tiltEl=null,tiltRect=null,tiltTX=0,tiltTY=0,tiltCX=0,tiltCY=0,tiltMax=4.5,tiltLift=8;
+ let magEl=null,magRect=null,magTX=0,magTY=0,magCX=0,magCY=0;
+
+ const frame=()=>{
+  raf=0;
+  cx=lerp(cx,tx,.12);cy=lerp(cy,ty,.12);
+  cursor.style.transform=`translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+  if(tiltEl){
+   tiltCX=lerp(tiltCX,tiltTX,.16);tiltCY=lerp(tiltCY,tiltTY,.16);
+   tiltEl.style.transform=`perspective(900px) rotateX(${(-tiltCY*tiltMax).toFixed(2)}deg) rotateY(${(tiltCX*tiltMax).toFixed(2)}deg) translateZ(${tiltLift}px)`;
+   if(tiltEl.classList.contains('fx-glare')){
+    tiltEl.style.setProperty('--fx-mx',((tiltCX+.5)*100).toFixed(1)+'%');
+    tiltEl.style.setProperty('--fx-my',((tiltCY+.5)*100).toFixed(1)+'%');
+   }
+  }
+  if(magEl){
+   magCX=lerp(magCX,magTX,.2);magCY=lerp(magCY,magTY,.2);
+   magEl.style.transform=`translate3d(${magCX.toFixed(2)}px,${magCY.toFixed(2)}px,0)`;
+  }
+  const settled=Math.abs(cx-tx)<.3&&Math.abs(cy-ty)<.3&&
+   (!tiltEl||(Math.abs(tiltCX-tiltTX)<.0015&&Math.abs(tiltCY-tiltTY)<.0015))&&
+   (!magEl||(Math.abs(magCX-magTX)<.05&&Math.abs(magCY-magTY)<.05));
+  if(!settled)raf=requestAnimationFrame(frame);
+ };
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+
+ const clearTilt=()=>{if(tiltEl){tiltEl.classList.remove('is-active');tiltEl.style.transform=''}tiltEl=null;tiltRect=null;tiltCX=tiltCY=tiltTX=tiltTY=0};
+ const clearMag=()=>{if(magEl){magEl.classList.remove('is-active');magEl.style.transform=''}magEl=null;magRect=null;magCX=magCY=magTX=magTY=0};
+
+ const onMove=e=>{
+  if(!document.body.classList.contains('fx-on'))document.body.classList.add('fx-on');
+  tx=e.clientX;ty=e.clientY;
+  if(!primed){cx=tx;cy=ty;primed=true}
+  const target=e.target instanceof Element?e.target:document.documentElement;
+
+  const t=target.closest('.fx-tilt');
+  if(t!==tiltEl){
+   clearTilt();
+   if(t){
+    tiltEl=t;tiltRect=t.getBoundingClientRect();
+    const s=t.dataset.fxStrength||'mid';
+    tiltMax=s==='high'?7:s==='low'?2.5:4.5;
+    tiltLift=s==='high'?14:s==='low'?4:8;
+    t.classList.add('is-active');
+   }
+  }
+  if(tiltEl&&tiltRect){
+   tiltTX=clamp((tx-tiltRect.left)/tiltRect.width,0,1)-.5;
+   tiltTY=clamp((ty-tiltRect.top)/tiltRect.height,0,1)-.5;
+  }
+
+  const m=target.closest('.mag,.fx-magnet');
+  if(m!==magEl){
+   clearMag();
+   if(m){magEl=m;magRect=m.getBoundingClientRect();m.classList.add('is-active')}
+  }
+  if(magEl&&magRect){
+   const dx=tx-(magRect.left+magRect.width/2),dy=ty-(magRect.top+magRect.height/2);
+   const strength=magEl.dataset.fxStrength==='strong'?.24:.16;
+   magTX=clamp(dx*strength,-9,9);magTY=clamp(dy*strength,-9,9);
+  }
+
+  let state='';
+  const explicit=target.closest('[data-cursor]');
+  if(explicit)state=explicit.dataset.cursor;
+  else if(target.closest('.btn'))state='cta';
+  else if(target.closest('.fx-tilt'))state='media';
+  else if(target.closest('button,a,input,select,textarea,summary,[role="button"],[role="tab"]'))state='control';
+  if(cursor.dataset.state!==state)cursor.dataset.state=state;
+
+  const sec=target.closest('.fx-section');
+  if(sec){
+   const r=sec.getBoundingClientRect();
+   sec.style.setProperty('--fx-ax',(clamp((tx-r.left)/r.width,0,1)*100).toFixed(1)+'%');
+   sec.style.setProperty('--fx-ay',(clamp((ty-r.top)/r.height,0,1)*100).toFixed(1)+'%');
+  }
+  kick();
+ };
+
+ document.addEventListener('pointermove',onMove,{passive:true});
+ document.addEventListener('pointerdown',onMove,{passive:true});
+
+ const reset=()=>{clearTilt();clearMag();document.body.classList.remove('fx-on')};
+ document.addEventListener('pointerleave',reset);
+ document.addEventListener('pointerenter',()=>{document.body.classList.add('fx-on');kick()});
+ addEventListener('blur',reset);
+ addEventListener('scroll',()=>{clearTilt();clearMag()},{passive:true});
+ addEventListener('resize',()=>{clearTilt();clearMag()},{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;reset()}});
 })();
 </script>
 </body>

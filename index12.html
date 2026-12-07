@@ -311,7 +311,7 @@ body.fx-on .aa-cursor{opacity:1}
 .pre i{display:block;height:2px;margin-top:22px;background:linear-gradient(90deg,transparent,#5FD0E6,transparent);transform:scaleX(0);animation:bar 1.1s .2s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes pin{to{opacity:1}}@keyframes bar{to{transform:scaleX(1)}}
 </style>
-<div class="pre" id="pre" aria-hidden="true"><div><img src="Absolute Arches Landing Page/logo-white.svg" alt=""><i></i></div></div>
+<div class="pre" id="pre" aria-hidden="true"><div><img src="assets/images/logo/logo-white.svg" alt=""><i></i></div></div>
 
 <style>
 .nav{position:fixed;inset:14px max(3vw,10px) auto;z-index:50;border-radius:20px;transition:background .4s,box-shadow .4s,transform .4s}
@@ -543,9 +543,9 @@ body.fx-on .aa-cursor{opacity:1}
       <p class="capNote">Published capacity — Power Dental Studio Milling. Delivery timelines are confirmed case by case.</p>
     </div>
     <div class="capMedia rv" aria-hidden="true">
-      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="Absolute Arches Landing Page/img/milling.webp" alt="" loading="lazy"><figcaption class="fx-depth">5-axis milling</figcaption></figure>
-      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="Absolute Arches Landing Page/img/precision.webp" alt="" loading="lazy"><figcaption class="fx-depth">Finishing</figcaption></figure>
-      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="Absolute Arches Landing Page/img/cad.webp" alt="" loading="lazy"><figcaption class="fx-depth">CAD design</figcaption></figure>
+      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/milling.webp" alt="" loading="lazy"><figcaption class="fx-depth">5-axis milling</figcaption></figure>
+      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/precision.webp" alt="" loading="lazy"><figcaption class="fx-depth">Finishing</figcaption></figure>
+      <figure class="fx-tilt fx-glare" data-fx-strength="mid"><img src="assets/images/hero/cad.webp" alt="" loading="lazy"><figcaption class="fx-depth">CAD design</figcaption></figure>
     </div>
   </div>
 </section>
@@ -601,7 +601,7 @@ body.fx-on .aa-cursor{opacity:1}
 </style>
 <section class="band qa" id="quality">
   <div class="wrap">
-    <div class="qimg rv fx-tilt fx-glare" id="qimg" data-fx-strength="mid"><img src="Absolute Arches Landing Page/img/precision.webp" alt="Technician finishing a full-arch prosthesis under magnification" loading="lazy"><span class="fx-depth">Checked against your design</span></div>
+    <div class="qimg rv fx-tilt fx-glare" id="qimg" data-fx-strength="mid"><img src="assets/images/hero/precision.webp" alt="Technician finishing a full-arch prosthesis under magnification" loading="lazy"><span class="fx-depth">Checked against your design</span></div>
     <div class="rv">
       <div class="kick">Quality &amp; compliance</div><h2>Built to the standard your doctors expect from you.</h2>
       <p class="lead">Your reputation is on every case we make. We document materials, check fit against the design, and give you the paperwork your market requires.</p>
@@ -659,7 +659,7 @@ fieldset{border:0;padding:0;margin:0}legend{font:600 14px Manrope,sans-serif;col
     <div class="rv">
       <div class="kick">Become a partner lab</div><h2>Judge us on <span class="grad">a real case.</span></h2>
       <p class="lead">Tell us about your lab. We'll send partner pricing, sign an NDA, and set you up to send a test case.</p>
-      <div class="box fx-tilt fx-glare" data-fx-strength="low"><img src="Absolute Arches Landing Page/img/brand.webp" alt="Absolute Arches branded case box holding two finished arches" loading="lazy"></div>
+      <div class="box fx-tilt fx-glare" data-fx-strength="low"><img src="assets/images/hero/brand.webp" alt="Absolute Arches branded case box holding two finished arches" loading="lazy"></div>
       <p class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FD0E6" stroke-width="2" style="flex:none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Labs only, please. We don't accept work from dental practices directly — that's how we protect our partners.</p>
     </div>
     <form id="form" novalidate class="rv">
@@ -699,7 +699,7 @@ footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;displ
 </section>
 <footer>
   <div class="wrap">
-    <div><img src="Absolute Arches Landing Page/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
+    <div><img src="assets/images/logo/logo-white.svg" alt="Absolute Arches"><p>Design and manufacturing partner to dental laboratories in the United States.</p></div>
     <div><h4>Explore</h4><a href="#shift">Overnight design</a><a href="#services">Services</a><a href="#capacity">Capacity</a><a href="#how">How it works</a><a href="#quality">Quality</a><a href="#partner">Become a partner</a></div>
     <div id="footContact"><h4>Contact</h4></div>
   </div>
@@ -828,7 +828,7 @@ const AA = {
 window.AA=AA;
 
 // ===== process story (rendered before the anime timeline initialises) =====
-$('#aaScenes').innerHTML=AA.process.map((s,i)=>`<div class="scene${s.cutout?' cutout':''}" data-step="${i}"><img src="absolute-arches-anime-scroll/images-arches-lab/${s.img}" alt="${s.alt}"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">${s.n}</div><h2 class="scene-title">${s.title}</h2><div class="scene-kicker">${s.kicker}</div><p class="scene-desc">${s.desc}</p><div class="scene-rule"></div></div><div class="tech-tag">${s.tag}</div></div>`).join('');
+$('#aaScenes').innerHTML=AA.process.map((s,i)=>`<div class="scene${s.cutout?' cutout':''}" data-step="${i}"><img src="assets/images/arches-lab/${s.img}" alt="${s.alt}"><div class="scene-shade"></div><div class="scanline"></div><div class="scene-content"><div class="scene-number">${s.n}</div><h2 class="scene-title">${s.title}</h2><div class="scene-kicker">${s.kicker}</div><p class="scene-desc">${s.desc}</p><div class="scene-rule"></div></div><div class="tech-tag">${s.tag}</div></div>`).join('');
 $('#aaDots').innerHTML=AA.process.map((s,i)=>`<button class="step-dot${i===0?' active':''}" type="button" aria-label="Go to stage ${i+1}: ${s.title}" data-label="${s.title}" data-step="${i}"></button>`).join('');
 $$('#aaDots .step-dot').forEach(d=>d.addEventListener('click',()=>{const story=document.querySelector('.aa-story .story');const top=story.getBoundingClientRect().top+scrollY;const total=story.offsetHeight-innerHeight;scrollTo({top:top+total*(+d.dataset.step/AA.process.length)+2,behavior:reduce?'auto':'smooth'})}));
 
@@ -836,9 +836,9 @@ $$('#aaDots .step-dot').forEach(d=>d.addEventListener('click',()=>{const story=d
 let mode='m',sel=0;
 const svc=AA.services;
 const svcDesc=s=>mode==='m'?s.make:s.design;
-const renderDetail=()=>{const s=svc[sel];$('#svcDetail').innerHTML=`<div class="sd-vis fx-tilt fx-glare" data-fx-strength="high"><img src="Absolute Arches Landing Page/img/${s.img}.webp" alt="${s.title}"></div><div class="sd-body"><span class="sd-tag fx-float" style="--fx-float:3px;--fx-float-dur:9s">${s.tag}</span><h3>${s.title}</h3><p class="sd-desc">${svcDesc(s)}</p><div class="sd-list">${s.deliverables.map(d=>`<span>${d}</span>`).join('')}</div><div class="sd-specs"><div><b>Mode</b> — ${mode==='m'?'Design + manufacture':'Design only'}</div><div><b>Profile</b> — ${s.specs}</div></div><div class="sd-hint">Select another card to compare services.</div></div>`};
+const renderDetail=()=>{const s=svc[sel];$('#svcDetail').innerHTML=`<div class="sd-vis fx-tilt fx-glare" data-fx-strength="high"><img src="assets/images/hero/${s.img}.webp" alt="${s.title}"></div><div class="sd-body"><span class="sd-tag fx-float" style="--fx-float:3px;--fx-float-dur:9s">${s.tag}</span><h3>${s.title}</h3><p class="sd-desc">${svcDesc(s)}</p><div class="sd-list">${s.deliverables.map(d=>`<span>${d}</span>`).join('')}</div><div class="sd-specs"><div><b>Mode</b> — ${mode==='m'?'Design + manufacture':'Design only'}</div><div><b>Profile</b> — ${s.specs}</div></div><div class="sd-hint">Select another card to compare services.</div></div>`};
 const selectSvc=i=>{if(i===sel)return;sel=i;const d=$('#svcDetail');d.classList.add('swap');$$('#bento .bc').forEach((c,j)=>{c.classList.toggle('sel',j===sel);c.setAttribute('aria-pressed',j===sel)});setTimeout(()=>{renderDetail();d.classList.remove('swap')},170)};
-$('#bento').innerHTML=svc.map((s,i)=>`<article class="bc rv fx-tilt${i===0?' sel':''}" data-fx-strength="low" data-i="${i}" role="button" tabindex="0" aria-pressed="${i===0}"><img src="Absolute Arches Landing Page/img/${s.img}.webp" alt="${s.title}" loading="lazy"><div class="b fx-depth"><span class="tag">${s.tag}</span><h3>${s.title}</h3><p class="sw" data-i="${i}"></p><div class="t sw"></div></div></article>`).join('');
+$('#bento').innerHTML=svc.map((s,i)=>`<article class="bc rv fx-tilt${i===0?' sel':''}" data-fx-strength="low" data-i="${i}" role="button" tabindex="0" aria-pressed="${i===0}"><img src="assets/images/hero/${s.img}.webp" alt="${s.title}" loading="lazy"><div class="b fx-depth"><span class="tag">${s.tag}</span><h3>${s.title}</h3><p class="sw" data-i="${i}"></p><div class="t sw"></div></div></article>`).join('');
 const fill=()=>{$$('#bento .bc').forEach((c,i)=>{c.querySelector('p').textContent=svcDesc(svc[i]);c.querySelector('.t').innerHTML=mode==='m'?'Regional delivery timelines confirmed case by case':'Design file, overnight'})};fill();renderDetail();
 $$('#bento .bc').forEach(c=>{c.addEventListener('click',()=>selectSvc(+c.dataset.i));c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectSvc(+c.dataset.i)}})});
 const knob=()=>{const b=$(mode==='m'?'#mMake':'#mDesign');$('#knob').style.left=b.offsetLeft+'px';$('#knob').style.width=b.offsetWidth+'px'};
