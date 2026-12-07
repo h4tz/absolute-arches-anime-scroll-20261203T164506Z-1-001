@@ -828,7 +828,6 @@ const buildRing=()=>{
 buildRing();
 const ringProg=$('#ringProg');
 
-const fmtTime=s=>{const m=Math.floor(s/60),s2=s%60;return `${String(m).padStart(2,'0')}:${String(s2).padStart(2,'0')}`};
 const fmtClock=s=>{const d=new Date();d.setSeconds(d.getSeconds()+s);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 
 const updateUI=()=>{
