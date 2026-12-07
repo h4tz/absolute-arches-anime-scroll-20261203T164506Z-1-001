@@ -595,7 +595,7 @@ body.fx-on .aa-cursor{opacity:1}
       </div>
     </div>
     <div class="frame rv" id="scanFrame" aria-hidden="true">
-      <canvas id="mfgScan" aria-label="Rotating 3D point-cloud scan of a dental arch in manufacturing"></canvas>
+      <canvas id="mfgScan" aria-label="Rotating 3D point-cloud scan of a dental arch in manufacturing" width="400" height="400"></canvas>
       <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
       <span class="fcap" id="scanCap">5-axis milling · Zirconia</span>
       <div class="hud h1"><i></i><b>Scan received · open STL</b></div>
@@ -1007,6 +1007,8 @@ const mfgDraw=now=>{
 };
 const mfgLoop=now=>{if(mfgVis){if(!mfgDrag){mfgVy*=.95;mfgVy*=.9;mfgSpin+=mfgVy;mfgRotY=-.3+.45*Math.sin(now/4200)+mfgSpin}mfgDraw(now)}requestAnimationFrame(mfgLoop)};
 if(reduce){mfgSize();mfgDraw(1200)}else requestAnimationFrame(mfgLoop);
+// Ensure initial render even if IntersectionObserver hasn't fired
+mfgVis = true;
 new IntersectionObserver(e=>{mfgVis=e[0].isIntersecting}).observe(mfgCv);
 mfgCv.addEventListener('pointerdown',e=>{mfgDrag={x:e.clientX,r:mfgRotY,s:mfgSpin};mfgCv.setPointerCapture(e.pointerId)});
 mfgCv.addEventListener('pointermove',e=>{if(mfgDrag){const d=(e.clientX-mfgDrag.x)/250;mfgRotY=mfgDrag.r+d;mfgSpin=mfgDrag.s+d;if(reduce)mfgDraw(1200)}
