@@ -635,13 +635,13 @@ body.fx-on .aa-cursor{opacity:1}
       <div class="ckf"><p id="ckNow"></p><button class="btn pri mag" id="ckGo">Start the clock</button></div>
     </div>
     <div class="cap rv fx-tilt fx-glare" data-fx-strength="low" id="cap">
-      <div class="ckh"><h3>Capacity check</h3><span>Based on 1,200 arches / month</span></div>
+      <div class="ckh"><h3>Capacity check</h3><span>Based on 1,100 arches / month</span></div>
       <label class="cap-label" for="capRange">Arches you send each month <output id="capOut" for="capRange">50</output></label>
       <input id="capRange" class="cap-range" type="range" min="5" max="500" step="5" value="50">
       <div class="cap-bar" aria-hidden="true"><span id="capFill"></span></div>
       <p class="cap-msg" aria-live="polite"><b id="capPct">4%</b> of our monthly milling capacity. <span id="capNote">Plenty of room to grow with you.</span></p>
       <ul class="cap-facts">
-        <li><b data-final="60–80" aria-label="60–80">60–80</b><span>surgery-day designs a day</span></li>
+        <li><b data-final="60–70" aria-label="60–70">60–70</b><span>surgery-day designs a day</span></li>
         <li><b data-final="100+" aria-label="100+">100+</b><span>designers &amp; technicians</span></li>
       </ul>
       <a class="btn pri mag" href="#partner">Start with a free test case →</a>
@@ -1121,13 +1121,13 @@ const paintScroll=()=>{const h=document.documentElement,max=h.scrollHeight-inner
 addEventListener('scroll',paintScroll,{passive:true});addEventListener('resize',paintScroll);paintScroll();
 toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
 
-// capacity check slider (based on 1,200 arches / month)
+// capacity check slider (based on 1,100 arches / month)
 (()=>{const r=$('#capRange');if(!r)return;const out=$('#capOut'),pct=$('#capPct'),note=$('#capNote'),fill=$('#capFill');
-const upd=()=>{const v=+r.value,p=v/1200;out.textContent=v;pct.textContent=(p<.01?'<1':Math.round(p*100))+'%';
+const upd=()=>{const v=+r.value,p=v/1100;out.textContent=v;pct.textContent=(p<.01?'<1':Math.round(p*100))+'%';
 fill.parentElement.style.setProperty('--cp',p.toFixed(3));r.style.setProperty('--rp',((v-r.min)/(r.max-r.min)*100).toFixed(1)+'%');
 note.textContent=v<100?'Plenty of room to grow with you.':v<300?'Comfortably inside our monthly capacity.':'DSO-scale volume, still without slipping deadlines.'};
 r.addEventListener('input',upd);upd()})();
-// counters: animate "60–80", "100+", "1,000–1,200" when they scroll into view
+// counters: animate "60–70", "100+", "1,000–1,100" when they scroll into view
 (()=>{const els=$$('.cap-facts b,.xp-num');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const fmt=n=>n>=1000?n.toLocaleString('en-US'):String(n);
 const go=el=>{const f=el.dataset.final||el.textContent,nums=f.match(/[\d,]+/g).map(s=>+s.replace(/,/g,'')),t0=performance.now(),D=1400;
