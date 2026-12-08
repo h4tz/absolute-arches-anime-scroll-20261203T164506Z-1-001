@@ -605,6 +605,10 @@ body.fx-on .aa-cursor{opacity:1}
 .ring.done .num b{color:#5FD0E6}
 .ring.done::after{content:"";position:absolute;inset:8%;border-radius:50%;box-shadow:0 0 0 2px #5FD0E6;animation:rDone 1.1s ease-out 2;pointer-events:none}
 @keyframes rDone{from{transform:scale(.92);opacity:.9}to{transform:scale(1.18);opacity:0}}
+.ring.refill #rArc,.ring.refill #rGlow{transition:stroke-dashoffset .85s cubic-bezier(.2,.8,.2,1)}
+#ckGo:disabled{opacity:.7;cursor:default}
+/* keep the clock card on screen from the start (no scroll-reveal fade) */
+.ck.rv{opacity:1;transform:none}
 .tl{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:relative}
 .tl li{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:10px 0;color:#6F84A6;transition:color .4s}
 .tl li::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid #6F84A6;justify-self:center;transition:all .4s}
@@ -980,15 +984,22 @@ const paint=(left,live)=>{const off=C*(1-left/60);$('#rArc').style.strokeDashoff
   ring.classList.toggle('low',live&&left>0&&left<=Math.ceil(mins*.2));ring.classList.toggle('done',live&&left===0)};
 const stamp=()=>{const now=new Date(),end=new Date(now.getTime()+mins*60000);const t=$$('#tl time');t[0].textContent=tf(now);t[1].textContent='';t[2].textContent=tf(end);
   $('#ckNow').innerHTML=`Upload now and your design is back by <b>${tf(end)}</b>.`};
-const run=()=>{cancelAnimationFrame(raf);stamp();ring.classList.remove('done');if(reduce){paint(0,true);return}
+// The clock rests full (30 / 45) and only ticks when "Start the clock" is pressed.
+// It counts down to 0, holds for a moment, then refills to the full time on its own.
+const go=$('#ckGo');let hold=0;
+const idle=()=>{cancelAnimationFrame(raf);clearTimeout(hold);ring.classList.remove('done','low');ring.classList.add('refill');
+  paint(mins,false);stamp();go.disabled=false;go.textContent='Start the clock';setTimeout(()=>ring.classList.remove('refill'),900)};
+const finish=()=>{hold=setTimeout(idle,1800)};
+const run=()=>{cancelAnimationFrame(raf);clearTimeout(hold);stamp();ring.classList.remove('done','refill');go.disabled=true;go.textContent='Counting down…';
+  if(reduce){paint(0,true);finish();return}
   paint(mins,true);const t0=performance.now(),D=3200+mins*90; // 30 min ≈ 6s, 45 min ≈ 7.3s
-  const step=now=>{const k=Math.min(1,(now-t0)/D);paint(Math.ceil(mins*(1-k)-1e-9),true);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+  const step=now=>{const k=Math.min(1,(now-t0)/D);paint(Math.ceil(mins*(1-k)-1e-9),true);if(k<1)raf=requestAnimationFrame(step);else finish()};raf=requestAnimationFrame(step)};
 const segK=()=>{const b=$('#seg button[aria-pressed=true]');$('#segK').style.left=b.offsetLeft+'px';$('#segK').style.width=b.offsetWidth+'px'};
-$$('#seg button').forEach(b=>b.addEventListener('click',()=>{$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));mins=+b.dataset.m;segK();run()}));
+// switching arch type just sets the new time (no auto-start)
+$$('#seg button').forEach(b=>b.addEventListener('click',()=>{$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));mins=+b.dataset.m;segK();idle()}));
 new ResizeObserver(segK).observe($('#seg'));
-$('#ckGo').addEventListener('click',run);
+go.addEventListener('click',run);
 paint(mins,false);stamp();
-const sio=new IntersectionObserver(es=>{if(es[0].isIntersecting){sio.disconnect();run()}},{threshold:.45});sio.observe($('.ck'));
 setInterval(stamp,30000);
 }
 // ===== scroll-lit statement =====
