@@ -465,8 +465,8 @@ body.fx-on .aa-cursor{opacity:1}
 .zones button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid #ffffff2a;background:transparent;color:#C9D7EA;font:600 14px Manrope,sans-serif;cursor:pointer;transition:all .2s}
 .zones button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
 .rng{width:100%;accent-color:#5FD0E6;height:44px}
-.out{margin-top:16px;padding:22px;border-radius:20px;background:linear-gradient(140deg,#0E2C62,#0A1834);border:1px solid #4A8FBC44}
-.out h3{font-size:22px}.out p{color:#B6C5DA;margin-top:6px}
+.out{margin-top:16px;padding:22px;border-radius:20px;background:linear-gradient(140deg,#4DB6D3,#3C9FC2);border:1px solid #8FDDEF66;box-shadow:0 20px 44px -26px #3C9FC2}
+.out h3{font-size:22px;color:#04192B}.out p{color:#0B2A40;margin-top:6px}
 .leg{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:13.5px;color:#8DA2C2}
 .leg span{display:flex;gap:8px;align-items:center}.leg i{width:22px;height:6px;border-radius:3px}
 .tiny{font-size:13px;color:#6F84A6;margin-top:14px}
@@ -550,8 +550,7 @@ body.fx-on .aa-cursor{opacity:1}
 <!-- ===== Surgery Day ===== -->
 <style>
 .sd{background:radial-gradient(800px 500px at 85% 40%,#0E2C6299,transparent),linear-gradient(180deg,#030916,#06122A);border-top:1px solid #ffffff10}
-.sd-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end;margin-bottom:clamp(32px,4vw,52px)}
-.sd-head .lead{margin-top:0}
+.sd-head{margin-bottom:clamp(32px,4vw,52px)}
 .sd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,30px);align-items:stretch}
 /* Capacity check card */
 .cap{position:relative;background:linear-gradient(160deg,#0D1E3D,#081530);border:1px solid #4A8FBC33;border-radius:30px;padding:clamp(22px,3vw,36px);box-shadow:0 50px 100px -50px #000,inset 0 1px 0 #ffffff10;overflow:hidden;display:flex;flex-direction:column}
@@ -576,11 +575,6 @@ body.fx-on .aa-cursor{opacity:1}
 .cap .btn{align-self:flex-start;margin-top:auto}
 .cap-facts+.btn{margin-top:28px}
 .sd h2{font-weight:400;letter-spacing:-.035em;font-size:clamp(32px,3.7vw,52px)}.sd h2 b{display:block;font-weight:800}
-.sdstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
-.sdstats div{padding:18px 20px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff14}
-.sdstats b{font:800 clamp(36px,5vw,52px)/1 Manrope,sans-serif;background:linear-gradient(90deg,#8EC3E8,#5FD0E6);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:4px}
-.sdstats small{font:600 12px Manrope,sans-serif;color:var(--glow);display:block}
-.sdstats span{font:500 14px Manrope,sans-serif;color:var(--mute)}
 .ck{position:relative;background:linear-gradient(160deg,#0D1E3D,#081530);border:1px solid #4A8FBC33;border-radius:30px;padding:clamp(22px,3vw,36px);box-shadow:0 50px 100px -50px #000,inset 0 1px 0 #ffffff10;overflow:hidden}
 .ck::before{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-160px;background:radial-gradient(closest-side,#5FD0E622,transparent);pointer-events:none}
 .ckh{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;position:relative}
@@ -611,7 +605,6 @@ body.fx-on .aa-cursor{opacity:1}
 .ckf .btn{min-height:46px;padding:0 20px;font-size:14px}
 @media(max-width:900px){.sd-head,.sd-grid{grid-template-columns:1fr}.sd-head{align-items:start}}
 @media(max-width:420px){.cap-facts{grid-template-columns:1fr}.cap-label{flex-wrap:wrap}}
-@media(max-width:340px){.sdstats{grid-template-columns:1fr}}
 </style>
 <section class="band sd dark" id="surgery">
   <div class="wrap">
@@ -619,13 +612,6 @@ body.fx-on .aa-cursor{opacity:1}
       <div>
         <div class="kick">See it for yourself</div>
         <h2>Speed you can time. <b>Capacity you can <span class="grad">test.</span></b></h2>
-      </div>
-      <div>
-        <p class="lead">On surgery day the patient is in the chair and every minute counts. Upload the scans, a full-arch designer picks up your case, and the design comes back ready to print chairside.</p>
-        <div class="sdstats">
-          <div><b>30<small>min</small></b><span>Single-arch design</span></div>
-          <div><b>45<small>min</small></b><span>Double-arch design</span></div>
-        </div>
       </div>
     </div>
     <div class="sd-grid">
@@ -1048,6 +1034,8 @@ $$('#seg button').forEach(b=>b.addEventListener('click',()=>{$$('#seg button').f
 new ResizeObserver(segK).observe($('#seg'));
 go.addEventListener('click',run);
 paint(FROM);stamp();
+// auto-start once when the clock card is well into view (60 → selected arch), then it stays there
+const sio=new IntersectionObserver(es=>{if(es[0].isIntersecting){sio.disconnect();run()}},{threshold:.5});sio.observe($('.ck'));
 setInterval(stamp,30000);
 }
 // ===== scroll-lit statement =====
