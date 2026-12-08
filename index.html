@@ -594,13 +594,10 @@ body.fx-on .aa-cursor{opacity:1}
 .ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .num b{font:300 clamp(64px,9vw,92px)/1 Manrope,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .ring .num span{color:#9FB3CF;font-size:14px;max-width:14ch;margin:8px auto 0;line-height:1.4}
-/* dial winds down 60 → 30 / 45 frame by frame (no transition while running); soft glow when done; smooth refill */
+/* dial winds down 60 → 30 / 45 frame by frame (no transition) and stays at the final time */
 #rArc,#rGlow{transition:none}
 .ring .num b{transition:color .6s}
-.ring.done .num b{color:#5FD0E6}
-.ring.done::after{content:"";position:absolute;inset:8%;border-radius:50%;box-shadow:0 0 0 2px #5FD0E655;animation:rDone 1.6s ease-out 1;pointer-events:none}
-@keyframes rDone{from{transform:scale(.96);opacity:.8}to{transform:scale(1.12);opacity:0}}
-.ring.refill #rArc,.ring.refill #rGlow{transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)}
+.ring.ck-done .num b{color:#5FD0E6}
 #ckGo:disabled{opacity:.7;cursor:default}
 /* keep the clock card on screen from the start (no scroll-reveal fade) */
 .ck.rv{opacity:1;transform:none}
@@ -1028,18 +1025,18 @@ let mins=30,raf=0;
 const tf=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 const ring=rs.parentElement,rN=$('#rN');
 // Like the PDS Milling dial: rests full at 60 min and, on "Start the clock", winds smoothly
-// down to the real time (30 single / 45 double) with an ease-in-out curve, then resets to 60.
+// down to the real time (30 single / 45 double) with an ease-in-out curve, and STAYS there
+// (no reset, nothing disappears). Pressing an arch button or "Start the clock" plays it again from 60.
 const FROM=60,DUR=4000; // 4 s wind-down: smooth, not too fast, not too slow
 const paint=v=>{const off=C*(1-v/60);$('#rArc').style.strokeDashoffset=off;$('#rGlow').style.strokeDashoffset=off;rN.textContent=Math.round(v)};
 const stamp=()=>{const now=new Date(),end=new Date(now.getTime()+mins*60000);const t=$$('#tl time');t[0].textContent=tf(now);t[1].textContent='';t[2].textContent=tf(end);
   $('#ckNow').innerHTML=`Upload now and your design is back by <b>${tf(end)}</b>.`};
-const go=$('#ckGo'),steps=$$('#tl li');let hold=0,timers=[];
-const clear=()=>{cancelAnimationFrame(raf);clearTimeout(hold);timers.forEach(clearTimeout);timers=[]};
-const idle=()=>{clear();ring.classList.remove('done','running');ring.classList.add('refill');steps.forEach(s=>s.classList.remove('on'));
-  paint(FROM);stamp();go.disabled=false;go.textContent='Start the clock';setTimeout(()=>ring.classList.remove('refill'),1000)};
-const run=()=>{clear();stamp();ring.classList.remove('done','refill');steps.forEach(s=>s.classList.remove('on'));
+const go=$('#ckGo'),steps=$$('#tl li');let timers=[];
+const clear=()=>{cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]};
+const run=()=>{clear();stamp();ring.classList.remove('ck-done');steps.forEach(s=>s.classList.remove('on'));
   go.disabled=true;go.textContent='Counting down…';
-  const end=()=>{ring.classList.remove('running');ring.classList.add('done');steps.forEach(s=>s.classList.add('on'));hold=setTimeout(idle,2200)};
+  const end=()=>{paint(mins);ring.classList.remove('running');ring.classList.add('ck-done');steps.forEach(s=>s.classList.add('on'));
+    go.disabled=false;go.textContent='Start the clock'};
   if(reduce){paint(mins);end();return}
   ring.classList.add('running');const t0=performance.now();
   const step=now=>{const p=Math.min(1,(now-t0)/DUR),e=.5-Math.cos(Math.PI*p)/2;paint(FROM-(FROM-mins)*e);if(p<1)raf=requestAnimationFrame(step);else end()};
