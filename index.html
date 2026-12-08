@@ -594,18 +594,13 @@ body.fx-on .aa-cursor{opacity:1}
 .ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .num b{font:300 clamp(64px,9vw,92px)/1 Manrope,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .ring .num span{color:#9FB3CF;font-size:14px;max-width:14ch;margin:8px auto 0;line-height:1.4}
-/* countdown: each minute ticks the ring back; urgent tint near the end; pulse at zero */
-#rArc,#rGlow{transition:stroke-dashoffset .22s cubic-bezier(.3,1.4,.5,1),stroke .4s}
-.ring .num b{transition:color .4s}
-.ring .num b.tick{animation:rTick .22s ease-out}
-@keyframes rTick{0%{transform:scale(1.07)}100%{transform:scale(1)}}
-.ring.low .num b{color:#F2B66B}.ring.low #rGlow{stroke:#F2B66B}
-.ring.low #rArc{animation:rWarn .9s ease-in-out infinite}
-@keyframes rWarn{50%{opacity:.55}}
+/* dial winds down 60 → 30 / 45 frame by frame (no transition while running); soft glow when done; smooth refill */
+#rArc,#rGlow{transition:none}
+.ring .num b{transition:color .6s}
 .ring.done .num b{color:#5FD0E6}
-.ring.done::after{content:"";position:absolute;inset:8%;border-radius:50%;box-shadow:0 0 0 2px #5FD0E6;animation:rDone 1.1s ease-out 2;pointer-events:none}
-@keyframes rDone{from{transform:scale(.92);opacity:.9}to{transform:scale(1.18);opacity:0}}
-.ring.refill #rArc,.ring.refill #rGlow{transition:stroke-dashoffset .85s cubic-bezier(.2,.8,.2,1)}
+.ring.done::after{content:"";position:absolute;inset:8%;border-radius:50%;box-shadow:0 0 0 2px #5FD0E655;animation:rDone 1.6s ease-out 1;pointer-events:none}
+@keyframes rDone{from{transform:scale(.96);opacity:.8}to{transform:scale(1.12);opacity:0}}
+.ring.refill #rArc,.ring.refill #rGlow{transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)}
 #ckGo:disabled{opacity:.7;cursor:default}
 /* keep the clock card on screen from the start (no scroll-reveal fade) */
 .ck.rv{opacity:1;transform:none}
@@ -773,6 +768,29 @@ body.fx-on .aa-cursor{opacity:1}
   </div>
 </section>
 
+<!-- ===== Numbers strip (before Quality & compliance) ===== -->
+<style>
+.ms{background:var(--bg);border-top:1px solid var(--line);padding:clamp(48px,6vw,76px) 0}
+.ms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.4vw,44px) clamp(24px,4vw,56px)}
+.ms-stat{position:relative;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.ms-stat::before{content:"";position:absolute;left:0;top:8px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(var(--acc),transparent);transform:scaleY(0);transform-origin:top;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .15s}
+.ms-stat.in::before{transform:scaleY(1)}
+.ms-stat b{font:300 clamp(34px,3.6vw,46px)/1.1 Manrope,sans-serif;letter-spacing:-.02em;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ms-stat span{font-size:15px;color:var(--mute);max-width:26ch}
+@media(max-width:860px){.ms-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.ms-grid{grid-template-columns:1fr}}
+</style>
+<section class="ms" aria-label="Absolute Arches in numbers">
+  <div class="wrap ms-grid">
+    <div class="ms-stat rv"><b>30 min</b><span>Surgery-day design, single arch</span></div>
+    <div class="ms-stat rv"><b>45 min</b><span>Surgery-day design, double arch</span></div>
+    <div class="ms-stat rv"><b>60–80</b><span>Surgery-day cases designed per day</span></div>
+    <div class="ms-stat rv"><b>1,200–1,400</b><span>Full-arch cases per month</span></div>
+    <div class="ms-stat rv"><b>1,000–1,200</b><span>Arches milled per month</span></div>
+    <div class="ms-stat rv"><b>100+</b><span>Designers, technicians and support staff</span></div>
+  </div>
+</section>
+
 <style>
 .qa{background:var(--bg2)}
 .qa .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:56px;align-items:center}
@@ -874,6 +892,10 @@ footer h4{font:700 15px Manrope,sans-serif;color:#fff;margin:0 0 12px}
 footer a{color:#8DA2C2;text-decoration:none;display:block;padding:5px 0}footer a:hover{color:#fff}
 .huge{font:800 clamp(36px,12.1vw,188px) Manrope,sans-serif;letter-spacing:-.06em;line-height:.85;margin-top:56px;text-align:center;background:linear-gradient(180deg,#11538A,#02060F 95%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 footer .bot{border-top:1px solid #ffffff14;padding-top:20px;font-size:13px;display:block}
+footer .fc{margin:0 0 14px;line-height:1.55}
+footer .fc small{display:block;font:700 12px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-bottom:2px}
+footer .fc a{display:inline;padding:0}
+footer .fc:last-child small{display:inline;margin-right:4px}
 @media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
 </style>
 <section class="fcta fx-section" aria-labelledby="fctaT">
@@ -977,29 +999,30 @@ rs.innerHTML=`<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop of
 let mins=30,raf=0;
 const tf=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 const ring=rs.parentElement,rN=$('#rN');
-// countdown: left = minutes still on the clock, live = timer running (steps light up as time elapses)
-const paint=(left,live)=>{const off=C*(1-left/60);$('#rArc').style.strokeDashoffset=off;$('#rGlow').style.strokeDashoffset=off;
-  if(rN.textContent!==String(left)){rN.textContent=left;rN.classList.remove('tick');void rN.offsetWidth;rN.classList.add('tick')}
-  const done=1-left/mins;$$('#tl li').forEach(li=>li.classList.toggle('on',live&&done>=+li.dataset.at));
-  ring.classList.toggle('low',live&&left>0&&left<=Math.ceil(mins*.2));ring.classList.toggle('done',live&&left===0)};
+// Like the PDS Milling dial: rests full at 60 min and, on "Start the clock", winds smoothly
+// down to the real time (30 single / 45 double) with an ease-in-out curve, then resets to 60.
+const FROM=60,DUR=4000; // 4 s wind-down: smooth, not too fast, not too slow
+const paint=v=>{const off=C*(1-v/60);$('#rArc').style.strokeDashoffset=off;$('#rGlow').style.strokeDashoffset=off;rN.textContent=Math.round(v)};
 const stamp=()=>{const now=new Date(),end=new Date(now.getTime()+mins*60000);const t=$$('#tl time');t[0].textContent=tf(now);t[1].textContent='';t[2].textContent=tf(end);
   $('#ckNow').innerHTML=`Upload now and your design is back by <b>${tf(end)}</b>.`};
-// The clock rests full (30 / 45) and only ticks when "Start the clock" is pressed.
-// It counts down to 0, holds for a moment, then refills to the full time on its own.
-const go=$('#ckGo');let hold=0;
-const idle=()=>{cancelAnimationFrame(raf);clearTimeout(hold);ring.classList.remove('done','low');ring.classList.add('refill');
-  paint(mins,false);stamp();go.disabled=false;go.textContent='Start the clock';setTimeout(()=>ring.classList.remove('refill'),900)};
-const finish=()=>{hold=setTimeout(idle,1800)};
-const run=()=>{cancelAnimationFrame(raf);clearTimeout(hold);stamp();ring.classList.remove('done','refill');go.disabled=true;go.textContent='Counting down…';
-  if(reduce){paint(0,true);finish();return}
-  paint(mins,true);const t0=performance.now(),D=3200+mins*90; // 30 min ≈ 6s, 45 min ≈ 7.3s
-  const step=now=>{const k=Math.min(1,(now-t0)/D);paint(Math.ceil(mins*(1-k)-1e-9),true);if(k<1)raf=requestAnimationFrame(step);else finish()};raf=requestAnimationFrame(step)};
+const go=$('#ckGo'),steps=$$('#tl li');let hold=0,timers=[];
+const clear=()=>{cancelAnimationFrame(raf);clearTimeout(hold);timers.forEach(clearTimeout);timers=[]};
+const idle=()=>{clear();ring.classList.remove('done','running');ring.classList.add('refill');steps.forEach(s=>s.classList.remove('on'));
+  paint(FROM);stamp();go.disabled=false;go.textContent='Start the clock';setTimeout(()=>ring.classList.remove('refill'),1000)};
+const run=()=>{clear();stamp();ring.classList.remove('done','refill');steps.forEach(s=>s.classList.remove('on'));
+  go.disabled=true;go.textContent='Counting down…';
+  const end=()=>{ring.classList.remove('running');ring.classList.add('done');steps.forEach(s=>s.classList.add('on'));hold=setTimeout(idle,2200)};
+  if(reduce){paint(mins);end();return}
+  ring.classList.add('running');const t0=performance.now();
+  const step=now=>{const p=Math.min(1,(now-t0)/DUR),e=.5-Math.cos(Math.PI*p)/2;paint(FROM-(FROM-mins)*e);if(p<1)raf=requestAnimationFrame(step);else end()};
+  raf=requestAnimationFrame(step);
+  steps.forEach((s,i)=>timers.push(setTimeout(()=>s.classList.add('on'),300+i*DUR/3)))};
 const segK=()=>{const b=$('#seg button[aria-pressed=true]');$('#segK').style.left=b.offsetLeft+'px';$('#segK').style.width=b.offsetWidth+'px'};
 // switching arch type just sets the new time (no auto-start)
 $$('#seg button').forEach(b=>b.addEventListener('click',()=>{$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));mins=+b.dataset.m;segK();idle()}));
 new ResizeObserver(segK).observe($('#seg'));
 go.addEventListener('click',run);
-paint(mins,false);stamp();
+paint(FROM);stamp();
 setInterval(stamp,30000);
 }
 // ===== scroll-lit statement =====
@@ -1154,11 +1177,14 @@ const upd=()=>{const v=+r.value,p=v/1100;out.textContent=v;pct.textContent=(p<.0
 fill.parentElement.style.setProperty('--cp',p.toFixed(3));r.style.setProperty('--rp',((v-r.min)/(r.max-r.min)*100).toFixed(1)+'%');
 note.textContent=v<100?'Plenty of room to grow with you.':v<300?'Comfortably inside our monthly capacity.':'DSO-scale volume, still without slipping deadlines.'};
 r.addEventListener('input',upd);upd()})();
-// counters: animate "60–70", "100+", "1,000–1,100" when they scroll into view
-(()=>{const els=$$('.cap-facts b,.xp-num');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+// counters: animate "60–70", "100+", "1,000–1,100" when they scroll into view;
+// times like "30 min" wind DOWN from 60 (as on the PDS Milling site)
+(()=>{const els=$$('.cap-facts b,.xp-num,.ms-stat b');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const fmt=n=>n>=1000?n.toLocaleString('en-US'):String(n);
-const go=el=>{const f=el.dataset.final||el.textContent,nums=f.match(/[\d,]+/g).map(s=>+s.replace(/,/g,'')),t0=performance.now(),D=1400;
-const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);let i=0;el.textContent=f.replace(/[\d,]+/g,()=>fmt(Math.round(nums[i++]*e)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const go=el=>{const f=el.dataset.final||el.textContent,t0=performance.now()+250,m=f.match(/^(\d+)( min)$/);
+if(m){const to=+m[1],D=2200;const down=t=>{const k=Math.max(0,Math.min(1,(t-t0)/D)),e=.5-Math.cos(Math.PI*k)/2;el.textContent=Math.round(60-(60-to)*e)+m[2];if(k<1)requestAnimationFrame(down);else el.textContent=f};requestAnimationFrame(down);return}
+const nums=f.match(/[\d,]+/g).map(s=>+s.replace(/,/g,'')),D=1800;
+const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-k,3);let i=0;el.textContent=f.replace(/[\d,]+/g,()=>fmt(Math.round(nums[i++]*e)));if(k<1)requestAnimationFrame(step);else el.textContent=f};requestAnimationFrame(step)};
 els.forEach(el=>{el.dataset.final=el.dataset.final||el.textContent;el.setAttribute('aria-label',el.dataset.final)});
 const kio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){kio.unobserve(x.target);go(x.target)}}),{threshold:.6});els.forEach(el=>kio.observe(el))})();
 // floating shapes: bob in CSS, drift with scroll position and pointer (sleeps when idle)
@@ -1208,7 +1234,11 @@ const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 ['shift','services','surgery','how','lab','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
 const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
-$('#footContact').innerHTML=`<h4>Contact</h4><p>${AA.contact.office}</p><p style="margin-top:10px">${AA.contact.email}<br>${AA.contact.phone}<br>${AA.contact.hours}</p>`;
+{const c=AA.contact,addr=c.office.replace(/^Office\s*—\s*/,'');
+$('#footContact').innerHTML=`<h4>Contact</h4>
+<p class="fc"><small>Phone:</small><a href="tel:${c.phone.replace(/[^\d+]/g,'')}">${c.phone}</a></p>
+<p class="fc"><small>Address:</small>${addr}</p>
+<p class="fc"><small>Email:</small> <a href="mailto:${c.email}">${c.email}</a></p>`}
 $('#yr').textContent=new Date().getFullYear();
 
 }
