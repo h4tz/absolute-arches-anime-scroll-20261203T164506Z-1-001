@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Poppins:wght@700&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Poppins:wght@700&family=Nunito:wght@700&family=Jost:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a precision lab talking bench-to-bench with US lab owners — confident, technical, quiet.
    IDEA: the CAD workstation at night — a live point-cloud scan of an arch, HUD readouts, a shift clock.
@@ -436,16 +436,20 @@ body.fx-on .aa-cursor{opacity:1}
 <style>
 .mq{background:var(--deep);border-block:1px solid #ffffff12;overflow:hidden;padding:26px 0}
 .mq div{display:flex;gap:48px;width:max-content;animation:mq 38s linear infinite}
-.mq span{font:800 clamp(34px,5vw,64px) Manrope,sans-serif;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.2px #4A8FBC;white-space:nowrap;display:flex;gap:48px;align-items:center}
-.mq span:nth-child(odd){color:#E8F3FB;-webkit-text-stroke:0}
+.mq > div > span{font:800 clamp(34px,5vw,64px) Manrope,sans-serif;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.2px #4A8FBC;white-space:nowrap;display:flex;gap:48px;align-items:center}
+.mq .c-white{color:#E8F3FB;-webkit-text-stroke:0}
+.mq .c-blue{color:transparent;-webkit-text-stroke:1.2px #4A8FBC}
 /* per-brand wordmark imitations (close free fonts, not the proprietary originals) */
-.mq .b-allonx{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.03em}
+.mq .b-bion{font-family:Jost,sans-serif;font-weight:400;letter-spacing:-.01em}
+.mq .b-zolid{font-family:Jost,sans-serif;font-weight:700;letter-spacing:-.02em}
+.mq .b-zolid .ztext{font-style:normal}
+.mq .b-zolid i{font-style:normal;font-weight:400}
 .mq .b-amann{font-family:Montserrat,sans-serif;font-weight:600;letter-spacing:.01em;text-transform:uppercase;-webkit-text-stroke-width:2px}
 .mq .b-aidite{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.01em}
 .mq .b-ivoclar{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.015em}
 .mq .b-imes{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.03em}
 .mq .b-mihm{font-family:Nunito,sans-serif;font-weight:700;letter-spacing:-.01em}
-.mq span::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 18px var(--glow)}
+.mq > div > span::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 18px var(--glow)}
 @keyframes mq{to{transform:translateX(-50%)}}
 </style>
 <div class="mq" aria-hidden="true"><div id="mq"></div></div>
@@ -783,14 +787,15 @@ $$('#menu a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('o
 
 // marquee
 const items=[
- {name:'All-on-X',cls:'b-allonx'},
- {name:'AmannGirrbach',cls:'b-amann'},
- {name:'Aidite',cls:'b-aidite'},
- {name:'ivoclar',cls:'b-ivoclar'},
- {name:'imes-icore',cls:'b-imes'},
- {name:'mihmvogt',cls:'b-mihm'}
+ {html:'bion',cls:'b-bion c-white'},
+ {html:'<span class="ztext">zolid <i>gen-x</i></span>',cls:'b-zolid c-white'},
+ {html:'AmannGirrbach',cls:'b-amann c-blue'},
+ {html:'Aidite',cls:'b-aidite c-white'},
+ {html:'ivoclar',cls:'b-ivoclar c-blue'},
+ {html:'imes-icore',cls:'b-imes c-white'},
+ {html:'mihmvogt',cls:'b-mihm c-blue'}
 ];
-$('#mq').innerHTML=[...items,...items].map(({name,cls})=>`<span class="${cls}">${name}</span>`).join('');
+$('#mq').innerHTML=[...items,...items].map(({html,cls})=>`<span class="${cls}">${html}</span>`).join('');
 
 // ===== night-shift dial =====
 const zones=[['Eastern','America/New_York'],['Central','America/Chicago'],['Mountain','America/Denver'],['Pacific','America/Los_Angeles']];
