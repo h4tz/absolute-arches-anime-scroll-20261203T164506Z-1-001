@@ -1046,8 +1046,8 @@ const run=()=>{clear();stamp();ring.classList.remove('done','refill');steps.forE
   raf=requestAnimationFrame(step);
   steps.forEach((s,i)=>timers.push(setTimeout(()=>s.classList.add('on'),300+i*DUR/3)))};
 const segK=()=>{const b=$('#seg button[aria-pressed=true]');$('#segK').style.left=b.offsetLeft+'px';$('#segK').style.width=b.offsetWidth+'px'};
-// switching arch type just sets the new time (no auto-start)
-$$('#seg button').forEach(b=>b.addEventListener('click',()=>{$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));mins=+b.dataset.m;segK();idle()}));
+// clicking Single / Double arch runs the clock straight away: 60 → 30 or 60 → 45
+$$('#seg button').forEach(b=>b.addEventListener('click',()=>{$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));mins=+b.dataset.m;segK();run()}));
 new ResizeObserver(segK).observe($('#seg'));
 go.addEventListener('click',run);
 paint(FROM);stamp();
