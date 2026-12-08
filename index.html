@@ -340,7 +340,7 @@ body.fx-on .aa-cursor{opacity:1}
 </style>
 <header class="nav" id="nav"><div class="in">
   <a class="logo" href="#top" aria-label="Absolute Arches home"><img src="assets/images/logo/logo_header.png" alt="Absolute Arches"></a>
-  <ul id="menu"><li><a href="#shift">Overnight</a></li><li><a href="#services">Services</a></li><li><a href="#how">How it works</a></li><li><a href="#why">Why outsource</a></li><li><a href="#quality">Quality</a></li></ul>
+  <ul id="menu"><li><a href="#shift">Overnight</a></li><li><a href="#services">Services</a></li><li><a href="#how">How it works</a></li><li><a href="#lab">Our lab</a></li><li><a href="#why">Why outsource</a></li><li><a href="#quality">Quality</a></li></ul>
   <a class="btn pri cta mag" href="#partner">Send a test case</a>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
 </div></header>
@@ -550,7 +550,31 @@ body.fx-on .aa-cursor{opacity:1}
 <!-- ===== Surgery Day ===== -->
 <style>
 .sd{background:radial-gradient(800px 500px at 85% 40%,#0E2C6299,transparent),linear-gradient(180deg,#030916,#06122A);border-top:1px solid #ffffff10}
-.sd .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(32px,6vw,88px);align-items:center}
+.sd-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end;margin-bottom:clamp(32px,4vw,52px)}
+.sd-head .lead{margin-top:0}
+.sd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,30px);align-items:stretch}
+/* Capacity check card */
+.cap{position:relative;background:linear-gradient(160deg,#0D1E3D,#081530);border:1px solid #4A8FBC33;border-radius:30px;padding:clamp(22px,3vw,36px);box-shadow:0 50px 100px -50px #000,inset 0 1px 0 #ffffff10;overflow:hidden;display:flex;flex-direction:column}
+.cap::before{content:"";position:absolute;width:420px;height:420px;left:-160px;bottom:-200px;background:radial-gradient(closest-side,#5FD0E618,transparent);pointer-events:none}
+.cap>*{position:relative}
+.cap .ckh span{font-size:14px;color:#9FB3CF}
+.cap-label{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:clamp(26px,4vw,48px);font:500 16px Inter,sans-serif;color:#C9D7EA}
+.cap-label output{font:300 clamp(44px,5.4vw,60px)/1 Manrope,sans-serif;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.cap .cap-range{--rp:9.1%;-webkit-appearance:none;appearance:none;width:100%;height:6px;min-height:0;padding:0;border:0;box-shadow:none;margin:30px 0 0;border-radius:99px;background:linear-gradient(90deg,#2BB3B9 0 var(--rp),#ffffff1c var(--rp) 100%);outline:none;cursor:pointer}
+.cap-range::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:6px solid #2BB3B9;box-shadow:0 0 0 7px #2BB3B933,0 0 18px #5FD0E6aa;transition:transform .2s}
+.cap-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:6px solid #2BB3B9;box-shadow:0 0 0 7px #2BB3B933,0 0 18px #5FD0E6aa}
+.cap-range:active::-webkit-slider-thumb{transform:scale(1.12)}
+.cap-range:focus-visible{outline:2px solid var(--glow);outline-offset:6px}
+.cap-bar{--cp:.042;position:relative;height:78px;margin-top:26px;border-radius:16px;border:1px solid #ffffff14;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 14px,#ffffff12 14px 15px),#ffffff05}
+.cap-bar span{position:absolute;left:0;top:0;bottom:0;width:calc(max(var(--cp),.02) * 100%);max-width:100%;background:linear-gradient(90deg,#1E5C63,#2BB3B9 70%,#7BD7DA);box-shadow:0 0 30px #2BB3B966;border-radius:16px 0 0 16px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.cap-msg{margin-top:24px;font-size:18px;line-height:1.75;color:#C9D7EA}
+.cap-msg b{font:800 26px Manrope,sans-serif;color:#5FD0E6;letter-spacing:-.02em}
+.cap-facts{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cap-facts li{padding:18px 20px;border-radius:18px;border:1px solid #ffffff14;background:#ffffff05}
+.cap-facts b{display:block;font:300 clamp(28px,3vw,34px)/1.1 Manrope,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.cap-facts span{display:block;margin-top:6px;font-size:14px;color:#9FB3CF}
+.cap .btn{align-self:flex-start;margin-top:auto}
+.cap-facts+.btn{margin-top:28px}
 .sd h2{font-weight:400;letter-spacing:-.035em;font-size:clamp(32px,3.7vw,52px)}.sd h2 b{display:block;font-weight:800}
 .sdstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
 .sdstats div{padding:18px 20px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff14}
@@ -578,20 +602,26 @@ body.fx-on .aa-cursor{opacity:1}
 .ckf{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:18px;border-top:1px dashed #ffffff22;flex-wrap:wrap;gap:16px}
 .ckf p{font-size:14px;color:#9FB3CF}.ckf p b{color:#fff}
 .ckf .btn{min-height:46px;padding:0 20px;font-size:14px}
-@media(max-width:900px){.sd .wrap{grid-template-columns:1fr}}
+@media(max-width:900px){.sd-head,.sd-grid{grid-template-columns:1fr}.sd-head{align-items:start}}
+@media(max-width:420px){.cap-facts{grid-template-columns:1fr}.cap-label{flex-wrap:wrap}}
 @media(max-width:340px){.sdstats{grid-template-columns:1fr}}
 </style>
 <section class="band sd dark" id="surgery">
   <div class="wrap">
-    <div class="rv">
-      <div class="kick">See it for yourself</div>
-      <h2>Speed you can time. <b>Capacity you can <span class="grad">test.</span></b></h2>
-      <p class="lead">On surgery day the patient is in the chair and every minute counts. Upload the scans, a full-arch designer picks up your case, and the design comes back ready to print chairside.</p>
-      <div class="sdstats">
-        <div><b>30<small>min</small></b><span>Single-arch design</span></div>
-        <div><b>45<small>min</small></b><span>Double-arch design</span></div>
+    <div class="sd-head rv">
+      <div>
+        <div class="kick">See it for yourself</div>
+        <h2>Speed you can time. <b>Capacity you can <span class="grad">test.</span></b></h2>
+      </div>
+      <div>
+        <p class="lead">On surgery day the patient is in the chair and every minute counts. Upload the scans, a full-arch designer picks up your case, and the design comes back ready to print chairside.</p>
+        <div class="sdstats">
+          <div><b>30<small>min</small></b><span>Single-arch design</span></div>
+          <div><b>45<small>min</small></b><span>Double-arch design</span></div>
+        </div>
       </div>
     </div>
+    <div class="sd-grid">
     <div class="ck rv" aria-live="polite">
       <div class="ckh"><h3>Surgery-day clock</h3>
         <div class="seg" role="group" aria-label="Case type" id="seg"><i id="segK"></i><button data-m="30" aria-pressed="true">Single arch</button><button data-m="45" aria-pressed="false">Double arch</button></div></div>
@@ -603,6 +633,79 @@ body.fx-on .aa-cursor{opacity:1}
         <li data-at="1">Design back, ready to print chairside<time></time></li>
       </ol>
       <div class="ckf"><p id="ckNow"></p><button class="btn pri mag" id="ckGo">Start the clock</button></div>
+    </div>
+    <div class="cap rv" id="cap">
+      <div class="ckh"><h3>Capacity check</h3><span>Based on 1,200 arches / month</span></div>
+      <label class="cap-label" for="capRange">Arches you send each month <output id="capOut" for="capRange">50</output></label>
+      <input id="capRange" class="cap-range" type="range" min="5" max="500" step="5" value="50">
+      <div class="cap-bar" aria-hidden="true"><span id="capFill"></span></div>
+      <p class="cap-msg" aria-live="polite"><b id="capPct">4%</b> of our monthly milling capacity. <span id="capNote">Plenty of room to grow with you.</span></p>
+      <ul class="cap-facts">
+        <li><b data-final="60–80" aria-label="60–80">60–80</b><span>surgery-day designs a day</span></li>
+        <li><b data-final="100+" aria-label="100+">100+</b><span>designers &amp; technicians</span></li>
+      </ul>
+      <a class="btn pri mag" href="#partner">Start with a free test case →</a>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Inside our Noida lab ===== -->
+<style>
+.lab2{background:linear-gradient(180deg,#06122A,#030916);color:#fff;border-top:1px solid #ffffff10}
+.lab2-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end;margin-bottom:clamp(32px,4vw,56px)}
+.lab2 h2{font-weight:400;letter-spacing:-.035em;font-size:clamp(36px,4.6vw,64px);line-height:1.05}.lab2 h2 b{display:block;font-weight:800}
+.lab2-note{font-size:18px;color:#9FB3CF;max-width:40ch;justify-self:end}
+.xp{display:flex;gap:clamp(14px,1.6vw,22px);height:clamp(420px,38vw,540px)}
+.xp-item{position:relative;flex:1 1 0;min-width:0;margin:0;border-radius:28px;overflow:hidden;cursor:pointer;border:1px solid #ffffff14;background:#0A1834;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .4s;outline:none}
+.xp-item.on{flex-grow:1.9;border-color:#2BB3B955;box-shadow:0 40px 80px -40px #2BB3B955}
+.xp-item:focus-visible{border-color:var(--glow);box-shadow:0 0 0 3px #5FD0E655}
+.xp-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s;filter:saturate(.85) brightness(.8)}
+.xp-item.on img{transform:scale(1);filter:none}
+.xp-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#03091600 35%,#030916cc 78%,#030916f2);pointer-events:none}
+.xp-tag{position:absolute;z-index:2;left:24px;top:24px;display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;background:#030916b3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1a;font:700 16px Manrope,sans-serif;color:#fff}
+.xp-tag i{width:10px;height:10px;border-radius:50%;background:#3ED38A;box-shadow:0 0 10px #3ED38A}
+.xp-plus{position:absolute;z-index:2;right:24px;top:24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:400 26px/1 Inter,sans-serif;color:#fff;background:#030916b3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1a;transition:transform .5s cubic-bezier(.2,.8,.2,1),background .4s,color .4s}
+.xp-item.on .xp-plus{transform:rotate(45deg);background:#2BB3B9;color:#04202a;border-color:transparent}
+.xp-body{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:clamp(22px,2.6vw,36px);display:grid;gap:6px}
+.xp-num{font:300 clamp(44px,5.2vw,72px)/1 Manrope,sans-serif;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff;transition:color .5s}
+.xp-item.on .xp-num{color:#5FD0E6}
+.xp-label{font:500 18px Inter,sans-serif;color:#E8EEF7}
+.xp-desc{max-width:52ch;color:#B9C8DC;font-size:16px;line-height:1.6;max-height:0;opacity:0;overflow:hidden;transform:translateY(10px);transition:max-height .6s,opacity .5s,transform .5s,margin .5s}
+.xp-item.on .xp-desc{max-height:120px;opacity:1;transform:none;margin-top:12px;transition-delay:.15s}
+@media(max-width:900px){.lab2-head{grid-template-columns:1fr;align-items:start}.lab2-note{justify-self:start}
+.xp{flex-direction:column;height:auto}.xp-item{flex:none;height:min(110vw,460px)}.xp-item .xp-desc{max-height:120px;opacity:1;transform:none;margin-top:12px}.xp-item img{transform:none;filter:none}}
+</style>
+<section class="band lab2" id="lab">
+  <div class="wrap">
+    <div class="lab2-head rv">
+      <div>
+        <div class="kick">Inside our Noida lab</div>
+        <h2>Designed by people. <b>Milled at scale.</b></h2>
+      </div>
+      <p class="lab2-note">One team and one roof, from the first scan to the final zirconia bridge.</p>
+    </div>
+    <div class="xp" id="xp">
+      <figure class="xp-item on rv" tabindex="0" aria-expanded="true">
+        <img src="assets/images/lab/design-studio-800.webp" srcset="assets/images/lab/design-studio-800.webp 800w, assets/images/lab/design-studio.webp 1448w" sizes="(max-width: 900px) 100vw, 760px" alt="Full-arch designers working on surgery-day cases" width="1448" height="1086" loading="lazy" decoding="async">
+        <span class="xp-tag"><i></i>Design studio</span>
+        <figcaption class="xp-body">
+          <span class="xp-num">60–80</span>
+          <span class="xp-label">surgery-day cases designed every day</span>
+          <span class="xp-desc">A dedicated full-arch design team, so surgery-day designs come back in 30 minutes (single arch) or 45 minutes (double arch).</span>
+        </figcaption>
+        <span class="xp-plus" aria-hidden="true">+</span>
+      </figure>
+      <figure class="xp-item rv" tabindex="0" aria-expanded="false">
+        <img src="assets/images/lab/milling-lab-800.webp" srcset="assets/images/lab/milling-lab-800.webp 800w, assets/images/lab/milling-lab.webp 1448w" sizes="(max-width: 900px) 100vw, 760px" alt="Row of milling machines cutting full-arch zirconia bridges" width="1448" height="1086" loading="lazy" decoding="async">
+        <span class="xp-tag"><i></i>Milling floor</span>
+        <figcaption class="xp-body">
+          <span class="xp-num">1,000–1,200</span>
+          <span class="xp-label">arches milled every month</span>
+          <span class="xp-desc">Monolithic zirconia full-arch finals, milled, sintered and finished in-house in Noida.</span>
+        </figcaption>
+        <span class="xp-plus" aria-hidden="true">+</span>
+      </figure>
     </div>
   </div>
 </section>
@@ -1007,12 +1110,31 @@ const paintScroll=()=>{const h=document.documentElement,max=h.scrollHeight-inner
 addEventListener('scroll',paintScroll,{passive:true});addEventListener('resize',paintScroll);paintScroll();
 toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
 
+// capacity check slider (based on 1,200 arches / month)
+(()=>{const r=$('#capRange');if(!r)return;const out=$('#capOut'),pct=$('#capPct'),note=$('#capNote'),fill=$('#capFill');
+const upd=()=>{const v=+r.value,p=v/1200;out.textContent=v;pct.textContent=(p<.01?'<1':Math.round(p*100))+'%';
+fill.parentElement.style.setProperty('--cp',p.toFixed(3));r.style.setProperty('--rp',((v-r.min)/(r.max-r.min)*100).toFixed(1)+'%');
+note.textContent=v<100?'Plenty of room to grow with you.':v<300?'Comfortably inside our monthly capacity.':'DSO-scale volume, still without slipping deadlines.'};
+r.addEventListener('input',upd);upd()})();
+// counters: animate "60–80", "100+", "1,000–1,200" when they scroll into view
+(()=>{const els=$$('.cap-facts b,.xp-num');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const fmt=n=>n>=1000?n.toLocaleString('en-US'):String(n);
+const go=el=>{const f=el.dataset.final||el.textContent,nums=f.match(/[\d,]+/g).map(s=>+s.replace(/,/g,'')),t0=performance.now(),D=1400;
+const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);let i=0;el.textContent=f.replace(/[\d,]+/g,()=>fmt(Math.round(nums[i++]*e)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+els.forEach(el=>{el.dataset.final=el.dataset.final||el.textContent;el.setAttribute('aria-label',el.dataset.final)});
+const kio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){kio.unobserve(x.target);go(x.target)}}),{threshold:.6});els.forEach(el=>kio.observe(el))})();
+// expanding "inside the lab" panels: hover, focus or tap to open
+(()=>{const xp=$('#xp');if(!xp)return;const items=[...xp.children];
+const open=it=>items.forEach(x=>{const on=x===it;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on)});
+items.forEach(it=>{it.addEventListener('mouseenter',()=>open(it));it.addEventListener('focus',()=>open(it));it.addEventListener('click',()=>open(it));
+it.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(it)}})})})();
+
 // reveals
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
 const cio=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>$('#cmpIn').classList.add('strike'),700);cio.disconnect()}},{threshold:.5});cio.observe($('#cmp'));
 const nio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)$$('#menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-['shift','services','surgery','how','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
+['shift','services','surgery','how','lab','why','quality'].forEach(id=>{const el=document.getElementById(id);if(el)nio.observe(el)});
 const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){document.querySelector('footer').classList.add('in');fio.disconnect()}},{threshold:.15});fio.observe(document.querySelector('footer'));
 $('#footContact').innerHTML=`<h4>Contact</h4><p>${AA.contact.office}</p><p style="margin-top:10px">${AA.contact.email}<br>${AA.contact.phone}<br>${AA.contact.hours}</p>`;
 $('#yr').textContent=new Date().getFullYear();
