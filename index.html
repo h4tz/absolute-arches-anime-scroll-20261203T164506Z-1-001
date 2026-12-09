@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Poppins:wght@700&family=Nunito:wght@700&family=Jost:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a precision lab talking bench-to-bench with US lab owners — confident, technical, quiet.
    IDEA: the CAD workstation at night — a live point-cloud scan of an arch, HUD readouts, a shift clock.
@@ -439,18 +439,26 @@ body.fx-on .aa-cursor{opacity:1}
 .mq > div > span{font:800 clamp(34px,5vw,64px) Manrope,sans-serif;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.2px #4A8FBC;white-space:nowrap;display:flex;gap:48px;align-items:center}
 .mq .c-white{color:#E8F3FB;-webkit-text-stroke:0}
 .mq .c-blue{color:transparent;-webkit-text-stroke:1.2px #4A8FBC}
-/* per-brand wordmark imitations (close free fonts, not the proprietary originals) */
+/* typed product names (no logo file): close free fonts */
 .mq .b-bion{font-family:Jost,sans-serif;font-weight:400;letter-spacing:-.01em}
 .mq .b-zolid{font-family:Jost,sans-serif;font-weight:700;letter-spacing:-.02em}
 .mq .b-zolid .ztext{font-style:normal}
 .mq .b-zolid i{font-style:normal;font-weight:400}
-.mq .b-amann{font-family:Montserrat,sans-serif;font-weight:600;letter-spacing:.01em;text-transform:uppercase;-webkit-text-stroke-width:2px}
-.mq .b-aidite{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.01em}
-.mq .b-ivoclar{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.015em}
-.mq .b-imes{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-.03em}
-.mq .b-mihm{font-family:Nunito,sans-serif;font-weight:700;letter-spacing:-.01em}
 .mq > div > span::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 18px var(--glow)}
 @keyframes mq{to{transform:translateX(-50%)}}
+/* brand strip: real logo files, all at one visual height, strictly alternating white / blue */
+.mq{--lh:clamp(30px,3.2vw,44px)}
+.mq .lg{--s:1}
+.mq > div{animation-duration:76s}
+.mq .lg{display:flex;align-items:center}
+.mq > div > span{flex:none}
+.mq .lg .lgb{display:block;flex:none;width:max-content;height:calc(var(--lh)*var(--s));overflow:hidden}
+.mq .lg img{display:block;height:calc(var(--lh)*var(--s));width:auto;max-width:none;filter:brightness(0) invert(1)}
+.mq .lg.blue img{filter:brightness(0) invert(52%) sepia(53%) saturate(463%) hue-rotate(163deg) brightness(91%) contrast(87%)}
+/* ivoclar's file has empty space above and below the word: enlarge and crop so the word itself matches */
+.mq .lg .ivo{height:calc(var(--lh)*var(--s)*2.16);margin-top:calc(var(--lh)*var(--s)*-.41)}
+.mq .tx{font-size:calc(var(--lh)*1.32)!important;line-height:1;-webkit-text-stroke:0!important}
+.mq .tx.white{color:#E8F3FB}.mq .tx.blue{color:#4A8FBC}
 </style>
 <div class="mq" aria-hidden="true"><div id="mq"></div></div>
 
@@ -800,17 +808,21 @@ burger.addEventListener('click',()=>{const o=nav.classList.toggle('open');burger
 $$('#menu a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded',false)}));
 
 
-// marquee
+// marquee (real company logo files, one height, alternating white / blue)
 const items=[
- {html:'bion',cls:'b-bion c-white'},
- {html:'<span class="ztext">zolid <i>gen-x</i></span>',cls:'b-zolid c-white'},
- {html:'AmannGirrbach',cls:'b-amann c-blue'},
- {html:'Aidite',cls:'b-aidite c-white'},
- {html:'ivoclar',cls:'b-ivoclar c-blue'},
- {html:'imes-icore',cls:'b-imes c-white'},
- {html:'mihmvogt',cls:'b-mihm c-blue'}
+ {tx:'bion',cls:'b-bion'},
+ {tx:'<span class="ztext">zolid <i>gen-x</i></span>',cls:'b-zolid'},
+ {src:'assets/images/brands/amann-girrbach.svg',alt:'Amann Girrbach',s:1.5},
+ {src:'assets/images/brands/aidite.png',alt:'Aidite'},
+ {src:'assets/images/brands/ivoclar.svg',alt:'Ivoclar',img:'ivo'},
+ {src:'assets/images/brands/imes-icore.svg',alt:'imes-icore',s:1.45},
+ {src:'assets/images/brands/mihm-vogt.png',alt:'Mihm-Vogt',s:1.6}
 ];
-$('#mq').innerHTML=[...items,...items].map(({html,cls})=>`<span class="${cls}">${html}</span>`).join('');
+// 7 brands is an odd number, so one loop holds two rounds (14) to keep white/blue alternating across the seam
+const half=[...items,...items].map((it,i)=>{const c=i%2?'blue':'white';
+ return it.src?'<span class="lg '+c+'" style="--s:'+(it.s||1)+'"><span class="lgb"><img class="'+(it.img||'')+'" src="'+it.src+'" alt="'+it.alt+'"></span></span>'
+              :'<span class="tx '+it.cls+' '+c+'">'+it.tx+'</span>'}).join('');
+$('#mq').innerHTML=half+half;
 
 // ===== night-shift dial =====
 const zones=[['Eastern','America/New_York'],['Central','America/Chicago'],['Mountain','America/Denver'],['Pacific','America/Los_Angeles']];
