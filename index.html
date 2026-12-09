@@ -91,7 +91,7 @@ p{margin:0}img{display:block;max-width:100%}
 <script src="vendor/OrbitControls.js"></script>
 <style>
 /* ===== index12 upgrades — additive, scoped to new/enhanced components ===== */
-.aa-prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:120;background:linear-gradient(90deg,#1A6BAF,#5FD0E6);box-shadow:0 0 12px #5FD0E6aa;pointer-events:none;transition:width .08s linear}
+
 
 /* story: cut-out scene gets a class instead of inline styles, so it can be responsive */
 .aa-story .scene.cutout img{width:auto;height:min(451px,62vh);object-fit:contain;position:absolute;right:8vw;top:calc(50% - min(225.5px,31vh));filter:saturate(1) contrast(1)}
@@ -409,7 +409,7 @@ body.fx-on .aa-cursor{opacity:1}
     <div class="hrow">
       <div><p>We design and manufacture crown &amp; bridge, implant crowns, All-on-X prostheses and surgical guides for dental laboratories. You focus on winning dentists. We make the cases, under your name.</p>
       <div class="drag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to rotate</div></div>
-      <div class="acts"><a class="btn pri mag" href="https://qa.app.powerdentalstudio.com/login">Login <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn ghost mag" href="services.html">See what we make</a></div>
+      <div class="acts"><a class="btn pri mag" href="services.html">See what we make <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
     </div>
   </div></div>
   <div class="ticker">
@@ -427,7 +427,7 @@ body.fx-on .aa-cursor{opacity:1}
    <div class="orbit"></div>
    <div id="aaScenes"></div>
    <div class="side-steps" aria-label="Journey progress" id="aaDots"></div>
-   <div class="hud"><span class="hud-label">THE AA PROCESS</span><div class="progress"><div class="progress-fill"></div></div><span class="counter">01 <span style="color:#7f898d">/ 06</span></span></div>
+
   </div>
  </div>
 </section>
@@ -768,7 +768,7 @@ footer .fc:last-child small{display:inline;margin-right:4px}
     <div class="kick">Start a partnership</div>
     <h2 id="fctaT">Send one case. Judge the rest.</h2>
     <p>Tell us about your lab. We'll send partner pricing, sign an NDA, and set you up to send a test case.</p>
-    <div class="acts"><a class="btn pri mag" href="https://qa.app.powerdentalstudio.com/login">Login <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn ghost mag" href="services.html">Explore services</a></div>
+    <div class="acts"><a class="btn pri mag" href="#partner">Send a test case <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn ghost mag" href="services.html">Explore services</a></div>
   </div>
 </section>
 <footer>
@@ -1036,9 +1036,9 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(submitting)return
  }});
 
 // scroll progress + back to top
-const prog=document.createElement('div');prog.className='aa-prog';document.body.appendChild(prog);
+
 const toTop=$('#toTop');
-const paintScroll=()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;prog.style.width=(max>0?Math.min(100,Math.max(0,scrollY/max*100)):0)+'%';toTop.classList.toggle('show',scrollY>innerHeight*.8)};
+const paintScroll=()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;toTop.classList.toggle('show',scrollY>innerHeight*.8)};
 addEventListener('scroll',paintScroll,{passive:true});addEventListener('resize',paintScroll);paintScroll();
 toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
 
@@ -1160,9 +1160,9 @@ $('#yr').textContent=new Date().getFullYear();
   const p=Math.max(0,Math.min(1,-rect.top/total));
   if(!reduced) timeline.seek(p*duration);
   const step=Math.min(5,Math.floor(p*6));
-  fill.style.width=(p*100)+'%';
+  if(fill)fill.style.width=(p*100)+'%';
   root.style.setProperty('--aa-p',p.toFixed(4));
-  if(step!==lastStep){dots.forEach((d,i)=>d.classList.toggle('active',i===step));counter.innerHTML=String(step+1).padStart(2,'0')+' <span style="color:#7f898d">/ 06</span>';lastStep=step;}
+  if(step!==lastStep){dots.forEach((d,i)=>d.classList.toggle('active',i===step));if(counter)counter.innerHTML=String(step+1).padStart(2,'0')+' <span style="color:#7f898d">/ 06</span>';lastStep=step;}
   ticking=false;
  }
  function onScroll(){if(!ticking){requestAnimationFrame(update);ticking=true;}}
