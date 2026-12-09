@@ -996,7 +996,8 @@ $$('.sp').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingC
 // magnetic buttons are handled by AAFX (.mag / .fx-magnet) at the end of the document
 
 // quality parallax
-const qimg=$('#qimg img');if(!reduce)addEventListener('scroll',()=>{const r=$('#qimg').getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){qimg.style.transform=`translateY(${(r.top/innerHeight-.5)*-50-30}px)`}},{passive:true});
+// quality photo parallax: the photo now lives on quality.html, so skip when it isn't on this page
+const qimg=$('#qimg img');if(qimg&&!reduce)addEventListener('scroll',()=>{const r=$('#qimg').getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){qimg.style.transform=`translateY(${(r.top/innerHeight-.5)*-50-30}px)`}},{passive:true});
 
 // faq
 $('#faqs').innerHTML=AA.faqs.map((f,i)=>`<details${i===0?' open':''}><summary>${f.q}</summary><p>${f.a}</p></details>`).join('');
