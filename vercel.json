@@ -1,6 +1,9 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "redirects": [
+    { "source": "/services", "destination": "/services.html", "permanent": true },
+    { "source": "/lab", "destination": "/lab.html", "permanent": true },
+    { "source": "/why", "destination": "/why.html", "permanent": true },
+    { "source": "/quality", "destination": "/quality.html", "permanent": true }
   ],
   "headers": [
     {
