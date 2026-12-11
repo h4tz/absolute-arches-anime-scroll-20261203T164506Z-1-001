@@ -384,8 +384,9 @@ body.fx-on .aa-cursor{opacity:1}
 @keyframes pulse{50%{opacity:.25}}
 .hero h1{font-size:clamp(44px,6.4vw,100px);font-weight:800;line-height:1;letter-spacing:-.045em}
 .rot{position:relative;display:inline-grid;vertical-align:top;overflow:hidden;height:1.1em;line-height:1.05}.rot>span{white-space:nowrap}
-.rot>span{grid-area:1/1;background:linear-gradient(90deg,#8EC3E8,#5FD0E6 60%,#B8F1FA);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(110%);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s}
-.rot>span.on{transform:none;opacity:1}.rot>span.out{transform:translateY(-110%);opacity:0}
+.rot>span{grid-area:1/1;background:linear-gradient(90deg,#8EC3E8,#5FD0E6 60%,#B8F1FA);-webkit-background-clip:text;background-clip:text;color:transparent;justify-self:start;transform:translateY(60%);opacity:0;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .45s ease-out;will-change:transform,opacity}
+/* hand-off: the old word leaves first (.leave, quick), the new one comes in just after it (.on, delayed) so they never overlap */
+.rot>span.on{transform:none;opacity:1;transition-delay:.2s}.rot>span.leave{transform:translateY(-60%);opacity:0;transition:transform .35s cubic-bezier(.55,0,1,.45),opacity .25s ease-in}
 .l1,.l2{display:block}.l2{margin-top:.04em}
 .arch{color:#7cc4f0;filter:url(#clean-outline)}
 @supports not (filter:url(#clean-outline)){.arch{color:transparent;-webkit-text-stroke:1.5px #8EC3E8}}
@@ -812,7 +813,7 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMed
 
 // headline words
 $('.hero h1 .w>span').style.transitionDelay='.5s';
-const rw=$$('#rot>span');let ri=0;if(!reduce)setInterval(()=>{const a=rw[ri];a.classList.remove('on');a.classList.add('out');ri=(ri+1)%rw.length;const b=rw[ri];b.classList.remove('out');b.style.transition='none';b.style.transform='translateY(110%)';b.offsetWidth;b.style.transition='';b.style.transform='';b.classList.add('on');setTimeout(()=>a.classList.remove('out'),800)},2600);
+const rw=$$('#rot>span');let ri=0;if(!reduce)setInterval(()=>{if(document.hidden)return;const a=rw[ri];a.classList.remove('on');a.classList.add('leave');ri=(ri+1)%rw.length;const b=rw[ri];b.classList.remove('leave');b.style.transition='none';b.offsetWidth;b.style.transition='';b.classList.add('on');setTimeout(()=>{a.style.transition='none';a.classList.remove('leave');a.offsetWidth;a.style.transition=''},700)},2600);
 const start=()=>{$('#pre').classList.add('gone');document.body.classList.add('ready')};
 addEventListener('load',()=>setTimeout(start,reduce?0:900));setTimeout(start,2600);
 
