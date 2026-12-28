@@ -1,5 +1,8 @@
 {
   "redirects": [
+    { "source": "/privacy", "destination": "/privacy.html", "permanent": false },
+    { "source": "/privacy-policy", "destination": "/privacy.html", "permanent": false },
+    { "source": "/privacy-policy.html", "destination": "/privacy.html", "permanent": false },
     { "source": "/services", "destination": "/services.html", "permanent": true },
     { "source": "/lab", "destination": "/lab.html", "permanent": true },
     { "source": "/why", "destination": "/why.html", "permanent": true },
