@@ -2,7 +2,7 @@
 
 /**
  * Absolute Arches — contact form endpoint.
- * Vercel Node.js Serverless Function (CommonJS).
+ * Vercel Node.js Serverless Function (ES module).
  *
  * Required environment variables (set in Vercel → Project → Settings → Environment Variables):
  *   GMAIL_USER          e.g. hari.tiwari@powerdentalstudio.com
@@ -13,7 +13,7 @@
  *   SMTP_DRY_RUN=1      uses Nodemailer's jsonTransport instead of real SMTP
  */
 
-const nodemailer = require('nodemailer');
+import nodemailer from 'nodemailer';
 
 const ALLOWED_PRODUCTS = new Set([
   'Crowns & bridges',
@@ -212,7 +212,7 @@ function ackText(d) {
   ].join('\n');
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return send(res, 405, { ok: false, error: 'Method not allowed.' }, { Allow: 'POST' });
   }
